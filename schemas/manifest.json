@@ -80,13 +80,23 @@
       }
     },
     "signature": {
-      "type": "object",
-      "required": ["algorithm", "public_key", "value"],
-      "properties": {
-        "algorithm": {"type": "string", "const": "ed25519"},
-        "public_key": {"type": "string"},
-        "value": {"type": "string"}
-      }
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "The signature object of spec 7.3.1, over the 7.3.2 canonical.",
+          "required": ["algorithm", "public_key", "value"],
+          "properties": {
+            "algorithm": {"type": "string", "const": "ed25519"},
+            "public_key": {"type": "string"},
+            "value": {"type": "string"}
+          }
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "The compact form of spec 7.3.2.1: base64 Ed25519 over the whole manifest without signature (sorted keys, compact separators), under the advertised signer_public_key. Whether it verifies is not a schema question."
+        }
+      ]
     }
   }
 }

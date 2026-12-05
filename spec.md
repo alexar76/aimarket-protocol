@@ -163,7 +163,8 @@ Content-Type: application/json
 }
 ```
 
-Every `signature` in this protocol is an **object** (§7.3.1), never a bare base64 string.
+Every `signature` in this protocol is an **object** (§7.3.1), never a bare base64 string. The one
+exception is the compact manifest form of §7.3.2.1.
 
 Response: `200 OK` with `{"acknowledged": true, "peer_added": true}`
 
@@ -370,11 +371,12 @@ Returns the manifest with ALL capabilities from ALL crawled hubs:
 }
 ```
 
-`signature` is REQUIRED and is the §7.3.1 object shown above. A manifest whose `signature` is a
-bare base64 string fails admission even when the bytes are right: the assay, `aimarket doctor`
-and the conformance runner all refuse it, and `test-vectors/negative/manifest-signature-bare-string.json`
-is the case to test a verifier against. Two independent implementations made exactly this
-mistake in October 2026.
+`signature` is REQUIRED and is the §7.3.1 object shown above, or the compact form of §7.3.2.1.
+A bare base64 string over the five-field §7.3.2 canonical fails admission even when the bytes are
+right: the assay, `aimarket doctor` and the conformance runner all refuse it, and
+`test-vectors/negative/manifest-signature-bare-string.json` is the case to test a verifier against.
+Two independent implementations published a bare string in October 2026; one of them signed the
+whole document with it, which is the compact form.
 
 **A tool served at its own URL.** A seller with no invoke route — an x402 service that answers
 each tool at its own path — MAY list a tool with `name`, `description`, `input_schema`, its price
@@ -857,6 +859,25 @@ capabilities_count:{capabilities_count}|generated_at:{generated_at}|protocol_ver
 Both digests are load-bearing and MUST NOT be omitted. Without `tools_hash` a relay can
 rewrite every price in the catalogue under a still-valid signature; without `by_hub_hash` it
 can rewrite per-peer `trust_score` and routing metadata the same way.
+
+#### 7.3.2.1. Compact manifest form (whole document)
+
+A manifest MAY instead carry `signature` as a bare base64 Ed25519 string over the **whole
+manifest without its `signature` member**: the members serialized as JSON with
+`sort_keys=true`, `ensure_ascii=false` and compact separators `(",", ":")` — the same
+whole-document canonical `/.well-known/ai-market.json` is signed with. The key is the
+`signer_public_key` the hub advertises (and pins, §2.2); the form carries none of its own.
+
+- It covers every member of the manifest, `tools` included, so it protects at least as much as
+  the five-field canonical.
+- A verifier MUST NOT accept a bare string over the §7.3.2 canonical: that string is the shape
+  error the negative vector tests, not this form.
+- A bare string has no room for ML-DSA-65 (§7.3.8). A verifier that requires post-quantum
+  signatures, or holds a pinned ML-DSA key for this signer, MUST refuse the compact form:
+  accepting it there would be a downgrade.
+- New implementations SHOULD publish the §7.3.1 object. The compact form is accepted because a
+  working implementation (Machina, mach402.dev, October 2026) signs this way, and its signature
+  verifies under its advertised key.
 
 #### 7.3.3. Receipt canonical v1 (seven fields)
 
