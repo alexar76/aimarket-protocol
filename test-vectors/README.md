@@ -32,6 +32,7 @@ Public key  (b64): 11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=
 |---|---|---|
 | `well-known.json` | A valid `/.well-known/ai-market.json` discovery document | no — discovery documents are not signed; the manifest they point to is |
 | `manifest-signed.json` | Capability manifest, five-field canonical (§7.3.2) | yes |
+| `manifest-compact-signed.json` | The compact manifest form (§7.3.2.1): `signature` is a bare base64 string over the whole manifest. Regenerate with `generate_compact.py`; it is deterministic | yes, under the advertised `signer_public_key` |
 | `receipt-signed.json` | Invocation receipt, seven-field v1 canonical (§7.3.3) — carries no v2 field, so it is unambiguous | yes |
 | `receipt-v2-signed.json` | Rejection receipt, v2 canonical with the `fields:` digest (§7.3.4) | yes |
 | `receipt-binding-signed.json` | Receipt binding (§7.3.9): request input, answer output and client nonce, with the response it binds. Regenerate with `generate_binding.py`; it is deterministic | yes |
@@ -54,6 +55,28 @@ capabilities_count:5|generated_at:2026-08-28T09:00:50Z|protocol_version:v1|tools
 
 `by_hub_hash` here is the digest of the empty object `{}` — this manifest serves no peers,
 and an absent `by_hub` MUST hash as `{}` rather than being skipped.
+
+**Compact manifest** (`manifest-compact-signed.json`, §7.3.2.1): the signed bytes are the
+manifest itself without its `signature` member, as JSON with sorted keys, non-ASCII as itself
+and no whitespace:
+
+```python
+json.dumps({k: v for k, v in m.items() if k != "signature"},
+           sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+```
+
+The key is the hub's advertised `signer_public_key`, pinned on first contact; the bare string
+carries no key of its own. The vector is `manifest-signed.json` with a bare string in place of
+the object and one change in content: the first tool's description carries non-ASCII text, so
+a serializer that escapes it to `\uXXXX` computes other bytes and fails, as it would on a real
+catalogue. The same signature does **not** verify over the five-field canonical. A bare string
+over the five-field canonical is the shape error of `negative/manifest-signature-bare-string.json`,
+and a verifier MUST still refuse it; it MUST also refuse the compact form from a signer whose
+ML-DSA key it has pinned (§7.3.8), because a bare string has no room for that signature.
+
+This vector was added on 2026-12-08. The form itself was specified and accepted on 2026-12-04,
+after a working outside implementation that signs this way had been refused for 46 days; until
+this file existed, the only way to learn the form was the specification text.
 
 **Receipt v1** (`receipt-signed.json`):
 
@@ -150,6 +173,7 @@ print("✓ all canonicals in this README match their vectors")
 
 ```bash
 python3 generate.py
+python3 generate_compact.py   # after generate.py: it is derived from manifest-signed.json
 ```
 
 Regeneration rewrites every signed vector from the fixed key above. If a canonical formula

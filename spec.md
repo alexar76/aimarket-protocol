@@ -872,6 +872,9 @@ whole-document canonical `/.well-known/ai-market.json` is signed with. The key i
   the five-field canonical.
 - A verifier MUST NOT accept a bare string over the §7.3.2 canonical: that string is the shape
   error the negative vector tests, not this form.
+- The positive vector is `test-vectors/manifest-compact-signed.json`. Its first tool's
+  description carries non-ASCII text, so a serializer that escapes it fails, and its signature
+  does not verify over the §7.3.2 canonical, so the two forms cannot be confused.
 - A bare string has no room for ML-DSA-65 (§7.3.8). A verifier that requires post-quantum
   signatures, or holds a pinned ML-DSA key for this signer, MUST refuse the compact form:
   accepting it there would be a downgrade.
