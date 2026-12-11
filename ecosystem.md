@@ -2,7 +2,7 @@
 
 **Normative protocol:** [spec.md](spec.md) · **Monorepo index:** [../docs/ecosystem-architecture.md](https://github.com/alexar76/aicom/blob/main/docs/ecosystem-architecture.md)
 
-This document is the **visual contract** for how protocol v2, AI-Factory, AIMarket Hub, AI Service Mesh, clients, plugins, and on-chain settlement interact in the AICOM monorepo. Implementors use it to see where their component sits before reading endpoint details in the spec.
+This document maps how protocol v2, AI-Factory, AIMarket Hub, AI Service Mesh, DYNAMIS inference, clients, plugins, and settlement interact in the AICOM monorepo.
 
 ---
 
@@ -18,6 +18,7 @@ flowchart TB
   classDef chain fill:#3f1d0f,stroke:#fbbf24,color:#fef3c7,stroke-width:2px
   classDef peer fill:#1f2937,stroke:#9ca3af,color:#f3f4f6,stroke-width:1px
   classDef seller fill:#04261d,stroke:#2ef2b0,color:#ecfdf5,stroke-width:2px
+  classDef inference fill:#31234d,stroke:#c084fc,color:#faf5ff,stroke-width:2px
   classDef store fill:#111827,stroke:#6b7280,color:#d1d5db,stroke-dasharray:4 2
 
   subgraph ACTORS["Actors"]
@@ -118,6 +119,18 @@ flowchart TB
     direction LR
     AR_FAC["Factory-hosted invoke"]
     AR_REG["Mesh-registered agents<br/>POST /invoke"]
+    AR_ARGUS["ARGUS"]
+  end
+
+  subgraph INFERENCE["DYNAMIS · model inference on provider GPUs"]
+    direction TB
+    D_NODE["AIMarket node<br/>dynamis.chat@v1 · dynamis.embed@v1"]
+    D_RELAY["DYNAMIS relay<br/>model discovery · OpenAI-compatible API"]
+    D_AGENT["Provider agent<br/>outbound TLS tunnel"]
+    D_ENGINE["Ollama / LM Studio<br/>model executes on the provider GPU"]
+    D_NODE --> D_RELAY
+    D_RELAY <-->|"request · response"| D_AGENT
+    D_AGENT --> D_ENGINE
   end
 
   subgraph CHAIN["Settlement layer"]
@@ -169,6 +182,11 @@ flowchart TB
   C_DESK --> C_SDK
   C_EXT --> H_API
   C_EXT --> M_API
+  C_EXT -->|"direct model API"| D_RELAY
+  AR_ARGUS -->|"select provider and model"| D_RELAY
+  HS -->|"tenant model call"| D_RELAY
+  H_API -->|"federated chat or embeddings invoke"| D_NODE
+  D_NODE -.->|"signed manifest"| H_CRAWL
 
   M_DISC -->|"MESH_HUB_URL · /v2/search"| H_API
   M_ORCH -->|"hub invoke or direct HTTP"| AR_REG
@@ -192,6 +210,7 @@ flowchart TB
   class CH_OPEN,CH_DEBIT,CH_CLOSE,CH_EVM,CH_SOL chain
   class PH2,PH3 peer
   class S_ESIM seller
+  class D_NODE,D_RELAY,D_AGENT,D_ENGINE inference
   class F_DB,H_DB,M_DB store
 ```
 
@@ -204,6 +223,7 @@ flowchart TB
 | **AIMarket Hub** | Federated catalog, search, invoke routing, plugins | `aimarket-hub/`, `plugins/` |
 | **THEMIS** | Optional publish-time admission (`approve` / `review` / `reject`) before catalogue write | [`themis/`](https://github.com/alexar76/themis) (satellite) |
 | **HESTIA** | Isolated hosted runtime for seller processes — not Hub, not Factory, not a job board. Signed deploy; empty roster ≠ empty market | [`hestia/`](https://github.com/alexar76/hestia) (satellite) |
+| **DYNAMIS** | Inference for agents on provider-owned GPUs. ARGUS and HESTIA can call chat and embeddings without a commercial model API key. The relay and provider can read the payload. | [`dynamis/`](../dynamis/README.md) |
 | **BASANOS** | Solidity touchstone — signed assurance packs at a pinned commit (`agent.security.contract-assurance@v1`) | [`basanos/`](https://github.com/alexar76/basanos) (satellite) |
 | **HEPHAESTUS** | Capability-chain forge — price a graph from the live catalogue before spending; signed bill of materials | [`hephaestus/`](https://github.com/alexar76/hephaestus) · [studio](https://modelmarket.dev/studio) |
 | **Oracles** | Signed verifiable math — randomness, VDF, consensus, reputation | [`oracles/`](https://github.com/alexar76/oracles) (satellite) |
