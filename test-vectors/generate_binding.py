@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the receipt binding vector (spec §7.3.9). Deterministic: re-running it rewrites
-receipt-binding-signed.json byte for byte. Uses the RFC 8032 test seed of generate.py;
+"""Generate the receipt binding vectors (spec §7.3.9). Deterministic: re-running it rewrites
+receipt-binding-signed.json (version 1) and receipt-binding-payment-signed.json (version 2, a
+call paid over x402) byte for byte. Uses the RFC 8032 test seed of generate.py;
 DO NOT USE THIS KEY IN PRODUCTION."""
 
 import base64
@@ -19,6 +20,7 @@ BINDING_FIELDS = (
     "v", "hub", "receipt_nonce", "receipt_signer", "input_sha256",
     "output_member", "output_sha256", "client_nonce", "timestamp",
 )
+BINDING_FIELDS_V2 = (*BINDING_FIELDS, "payment")
 
 
 def sha256_json(value) -> str:
@@ -28,6 +30,8 @@ def sha256_json(value) -> str:
 
 
 def binding_canonical(binding: dict) -> str:
+    if binding.get("v") == 2:
+        return "receipt_binding:2|" + sha256_json({k: binding.get(k) for k in BINDING_FIELDS_V2})
     return "receipt_binding:1|" + sha256_json({k: binding.get(k) for k in BINDING_FIELDS})
 
 
@@ -68,3 +72,44 @@ vector = {
 (HERE / "receipt-binding-signed.json").write_text(json.dumps(vector, indent=2, ensure_ascii=False) + "\n")
 print("canonical:", canonical)
 print("Wrote receipt-binding-signed.json")
+
+# Version 2: the same call, paid over x402 and sent without a client nonce. `payment` names the
+# EIP-3009 authorization nonce of the 402 the hub issued for it, so this delivery does not verify
+# for another order with the same content.
+paid_response = {k: v for k, v in response.items() if k != "receipt_binding"}
+paid = {
+    "v": 2,
+    "hub": "https://test-hub.example.com",
+    "receipt_nonce": receipt["nonce"],
+    "receipt_signer": PUBLIC_KEY_B64,
+    "input_sha256": sha256_json(request_input),
+    "output_member": "result",
+    "output_sha256": sha256_json(paid_response["result"]),
+    "client_nonce": None,
+    "timestamp": "2026-12-14T12:00:00Z",
+    "payment": {
+        "scheme": "x402",
+        "network": "eip155:8453",
+        "payer": "0x" + "6e" * 20,
+        "nonce": "0x" + "a1" * 32,
+    },
+}
+paid_canonical = binding_canonical(paid)
+paid["signature"] = {
+    "algorithm": "ed25519",
+    "public_key": PUBLIC_KEY_B64,
+    "value": base64.b64encode(priv.sign(paid_canonical.encode())).decode(),
+}
+paid_response["receipt_binding"] = paid
+paid_vector = {
+    "description": "Receipt binding version 2 (spec §7.3.9): a call paid over x402 also binds the "
+                   "payment (network, payer and the authorization nonce of the hub's 402).",
+    "request": {"headers": {}, "input": request_input, "payment_nonce": paid["payment"]["nonce"]},
+    "response": paid_response,
+    "canonical": paid_canonical,
+    "public_key": PUBLIC_KEY_B64,
+}
+(HERE / "receipt-binding-payment-signed.json").write_text(
+    json.dumps(paid_vector, indent=2, ensure_ascii=False) + "\n")
+print("canonical:", paid_canonical)
+print("Wrote receipt-binding-payment-signed.json")

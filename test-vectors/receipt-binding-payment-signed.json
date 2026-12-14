@@ -1,0 +1,55 @@
+{
+  "description": "Receipt binding version 2 (spec §7.3.9): a call paid over x402 also binds the payment (network, payer and the authorization nonce of the hub's 402).",
+  "request": {
+    "headers": {},
+    "input": {
+      "text": "Grüß Gott",
+      "target": "en"
+    },
+    "payment_nonce": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+  },
+  "response": {
+    "success": true,
+    "result": {
+      "translation": "Good day",
+      "detected": "de"
+    },
+    "receipt": {
+      "nonce": "rcpt_test001",
+      "product_id": "prod-001",
+      "capability_id": "translate.multi@v2",
+      "price_usd": 0.4,
+      "latency_ms": 8100,
+      "success": true,
+      "timestamp": "2026-08-28T09:00:50Z",
+      "signature": {
+        "algorithm": "ed25519",
+        "value": "ZM1yI5B1fj9pEBNM2tpmgmZDaCg1+VVw50NrgredPWaQe9ggCRumdaVGaXirDHbnPJCzIjYPDj+v9WhfiXreDQ=="
+      }
+    },
+    "receipt_binding": {
+      "v": 2,
+      "hub": "https://test-hub.example.com",
+      "receipt_nonce": "rcpt_test001",
+      "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+      "input_sha256": "f86633dee4992f64f52631c2ce6bcfc6d31b589f6106c700c641441f9baa719e",
+      "output_member": "result",
+      "output_sha256": "eb57267a733d4d8e9df4fa2bcf2cbbb6e86bb5ed1d05e85cf840c3807ccda031",
+      "client_nonce": null,
+      "timestamp": "2026-12-14T12:00:00Z",
+      "payment": {
+        "scheme": "x402",
+        "network": "eip155:8453",
+        "payer": "0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e",
+        "nonce": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      },
+      "signature": {
+        "algorithm": "ed25519",
+        "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+        "value": "Ea3h26djQHVTxPpLegQaYDr9bCoFGDccVBZ0X+UYaHSurvt2MLYfQ15aiAgeynpZ2txNcoJ9w4LIkgskZqbmBA=="
+      }
+    }
+  },
+  "canonical": "receipt_binding:2|c463143e56f1fb40b8bd50ae0a5a1e19ad4702a4d988d8f934ff4552ff0dae09",
+  "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo="
+}

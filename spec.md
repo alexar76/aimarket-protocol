@@ -1113,6 +1113,42 @@ receipt verifies under the key in `receipt_signer`.
 active peer it has pinned, when sent `receipt`, `response`, `input` and `client_nonce`.
 `test-vectors/receipt-binding-signed.json` is the normative example.
 
+**Version 2: the payment.** Version 1 ties a delivery to a call, not to the order that paid for
+it. Two orders for the same input with the same answer produce bindings that differ only in
+`receipt_nonce` and `timestamp`, both chosen by the hub, so without a fresh `client_nonce` a
+delivery made for one order verifies for the other. When the buyer paid the call over x402 (`X-Payment` with the
+`X-Payment-Nonce` of the hub's 402, §4.1), the hub that answered MUST also bind that payment:
+
+```json
+"payment": {
+  "scheme": "x402",
+  "network": "<CAIP-2 chain id, e.g. eip155:8453>",
+  "payer": "<the authorizer's address, lowercase hex>",
+  "nonce": "<the EIP-3009 authorization nonce of the hub's 402 for this call, lowercase hex>"
+}
+```
+
+- `v` is `2`, and the signed bytes are
+
+  ```
+  receipt_binding:2|{sha256 hex of the ten fields as compact sorted JSON}
+  ```
+
+  over the nine fields of version 1 and `payment`, its four members in the object exactly as
+  shown. Because `v` is bound, a version 2 binding with `payment` removed and `v` set to `1` does
+  not verify.
+- Only a payment the buyer made is bound. A payment the routing hub makes to a peer on the
+  buyer's behalf (a credit-funded call over the x402 bridge) is not the buyer's and is not named.
+- A call paid from credits, a channel or an escrow authorization keeps version 1. On a capability
+  the hub ran itself, `receipt_nonce` is the ledger hold the debit is recorded under, and on the
+  escrow rail the `receiptId` the buyer signed. On a routed call it is the providing hub's receipt
+  nonce, and the routing hub's own hold is not bound: a buyer who needs that call tied to its
+  order sends a fresh `client_nonce`. A binding with no payment is version 1, byte for byte.
+- A buyer who paid over x402 MUST compare `payment.nonce` with the nonce it signed, and MUST treat
+  a version 1 binding as not naming its payment. `POST /ai-market/v2/receipts/verify` does this
+  when sent `payment_nonce` (`payment_matches`).
+- `test-vectors/receipt-binding-payment-signed.json` is the normative example of version 2.
+
 **Retries.** The nonce is part of the request for `Idempotency-Key` and for an escrow call keyed
 on its authorization: a retry under the same key with the same body and nonce is answered with
 the first answer and its binding, a retry with another nonce is refused as a different request
