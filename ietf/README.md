@@ -114,6 +114,25 @@ state is recorded below this line as it happens.
   catalogue an entry came from; Implementation experience adds the hub's 48-hour bound
   (`AIMARKET_FEDERATED_MAX_UNVERIFIED_S`, `database.py` `_SERVABLE`, `crawler.py` expiry at the end of a crawl).
   Built with `./build.sh` (only the expected date warning).
+- **2026-12-14, same unsubmitted discovery -04, for the DAWN interims** (owner: «давай сделаем»: submit -04, then a
+  note to the list before the interims). The chairs announced virtual interims on 26 January 2027 ("What DAWN
+  information should go into DNS?") and 17 February 2027 ("How should DAWN information be represented in DNS?", which
+  RR types and whether and how to use /.well-known/), 15:00-17:00 UTC, and asked at IETF 127 for contributions that
+  answer those questions rather than present drafts (minutes-127-dawn-01; EKR there: .well-known would be simpler).
+  §2.3 now says the DNS record is optional: the well-known path is fixed, a reader that knows the domain needs no
+  lookup beyond those of any HTTPS request, and the record adds information only when the document is on another host.
+  Implementation Status: none of the six indexes publishes `_index._agents` (NXDOMAIN via 1.1.1.1 on 2026-12-14).
+  `date:` 2026-12-14 (set it to the submission day), RFC 9460 informative. Built with `./build.sh`; idnits
+  (author-tools): the same two RFC 6234/8032 downrefs and one non-ASCII line as before. Not yet submitted: the
+  owner confirms the submission email. Draft list note:
+  `../../../PromoMaterials/outreach/dawn-interim-dns-data-2026-12-14.md` (unsent; about 19 January 2027).
+- **Discovery -04 SUBMITTED 2026-12-14 ~19:12 UTC** (owner: «Сначала покажи текст», then «да отправь»; status page
+  https://datatracker.ietf.org/submit/status/174270/ , Awaiting Approval from Previous Version Authors: the approval
+  email went to alexar76@rambler.ru, and the revision is posted once the author follows its link). Submission checks
+  passed: idnits 1 warning; idnits3 94 warnings and 3 comments, none blocking. Submitter set to the author, replaces
+  (none). The federation draft stays at -01 (-02 still unsubmitted).
+  **Posted 2026-12-14 20:03:14 UTC** (author approved; datatracker rev 04, expires 2027-06-17;
+  https://www.ietf.org/archive/id/draft-artamokhov-dawn-marketplace-discovery-04.txt answers 200).
 - The datatracker API (`/api/submission`) needs a datatracker account on the author's email; without one it
   answers `No such user`. The web form needs no account.
 

@@ -7,7 +7,7 @@ ipr: trust200902
 submissiontype: IETF
 area: Internet
 workgroup: Network Working Group
-date: 2026-11-04
+date: 2026-12-14
 keyword:
   - agents
   - discovery
@@ -35,6 +35,7 @@ normative:
 informative:
   RFC7942:
   RFC8785:
+  RFC9460:
   RFC9727:
   I-D.jimenez-dawn-discovery-landscape:
   I-D.farrel-dawn-terminology:
@@ -274,6 +275,14 @@ _index._agents.hub.example. 3600 IN SVCB 1 hub.example. (
 The parameter names follow {{I-D.mozleywilliams-dawn-dnsaid}}. A reader that finds this
 record retrieves `https://hub.example/.well-known/agent-marketplace` and continues as in
 {{discovery}}. {{integrity}} describes how the reader protects the record and the document.
+
+The record is optional. The path of the discovery document is fixed ({{RFC8615}}), so a
+reader that knows a domain retrieves `https://<domain>/.well-known/agent-marketplace`
+directly, after the address and HTTPS record ({{RFC9460}}) lookups it makes for any HTTPS
+request. The record adds information only when the discovery document is served from a host
+other than the queried domain. A deployment that serves the document from the domain itself
+needs no DNS change, and none of the deployments in {{implementation-status}} publishes the
+record.
 
 # The catalogue {#catalogue}
 
@@ -550,6 +559,11 @@ This section records the status of known implementations at the time of writing,
   defaults for the second and the third are seven days and one hour. All three run on the
   six indexes since 2026-11-04.
 
+* None of the six indexes publishes the `_index._agents` record of {{dns}} (each name answers
+  NXDOMAIN, checked on 2026-12-14). Their readers, the indexes themselves among them, take
+  the discovery document from a well-known URI on a configured or announced domain; most
+  still use the earlier path in {{wire-mapping}}.
+
 No implementation by another party is known to have been written from this document.
 
 --- back
@@ -633,6 +647,12 @@ These failures in deployed implementations led to requirements in this document:
 
 # Changes from -03
 {:numbered="false"}
+
+{{dns}} now says that the DNS record is optional: the well-known path is fixed, so a reader
+that knows the domain needs no lookup beyond those of any HTTPS request, and the record adds
+information only when the document is on another host. Implementation Status records that no
+deployment publishes the record. This answers a question raised at the DAWN session at IETF 127
+(whether a well-known URI is simpler than information in DNS); no requirement changed.
 
 Added {{freshness}}: a reader SHOULD reject a catalogue older than the last one it verified
 from the same index, MAY apply a maximum age, and SHOULD reject a catalogue dated ahead of its
