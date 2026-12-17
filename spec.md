@@ -1148,6 +1148,9 @@ delivery made for one order verifies for the other. When the buyer paid the call
   a version 1 binding as not naming its payment. `POST /ai-market/v2/receipts/verify` does this
   when sent `payment_nonce` (`payment_matches`).
 - `test-vectors/receipt-binding-payment-signed.json` is the normative example of version 2.
+- `test-vectors/receipt-binding-credits-pairs.json` shows the credit-paid case: two orders with
+  identical input and output, once without a `client_nonce` (both bindings verify and differ only in
+  `receipt_nonce` and `timestamp`, which the hub chose) and once with a distinct `client_nonce` each.
 
 **Retries.** The nonce is part of the request for `Idempotency-Key` and for an escrow call keyed
 on its authorization: a retry under the same key with the same body and nonce is answered with

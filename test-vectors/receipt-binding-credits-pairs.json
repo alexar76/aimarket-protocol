@@ -1,0 +1,264 @@
+{
+  "description": "Receipt binding (spec §7.3.9) for calls paid from prepaid credits: two pairs of distinct buyer orders with identical input and output. Version 1 (no x402 payment). Synthetic values, test key: not evidence of any real call.",
+  "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+  "hub": "https://test-hub.example.com",
+  "pairs": {
+    "no_buyer_nonce": {
+      "description": "No X-Client-Nonce. Both bindings verify against the test key, and input and output match for both. They differ only in receipt_nonce and timestamp, which the hub chose; the buyer held nothing that either binding names.",
+      "deliveries": [
+        {
+          "order": "A",
+          "request": {
+            "headers": {},
+            "input": {
+              "text": "Grüß Gott",
+              "target": "en"
+            }
+          },
+          "response": {
+            "success": true,
+            "result": {
+              "translation": "Good day",
+              "detected": "de"
+            },
+            "receipt": {
+              "nonce": "rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+              "product_id": "prod-001",
+              "capability_id": "translate.multi@v2",
+              "price_usd": 0.4,
+              "latency_ms": 8100,
+              "success": true,
+              "timestamp": "2026-12-17T10:00:00Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "value": "V71QHjA3ZpK3S6No3pHXfs8i1LV1tMKkQ/QyXf/bLpzwlf/jhCMZkUYqFH/oXz5cijUcob4wlPd7QmDrbyXFCA=="
+              }
+            },
+            "receipt_binding": {
+              "v": 1,
+              "hub": "https://test-hub.example.com",
+              "receipt_nonce": "rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+              "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+              "input_sha256": "f86633dee4992f64f52631c2ce6bcfc6d31b589f6106c700c641441f9baa719e",
+              "output_member": "result",
+              "output_sha256": "eb57267a733d4d8e9df4fa2bcf2cbbb6e86bb5ed1d05e85cf840c3807ccda031",
+              "client_nonce": null,
+              "timestamp": "2026-12-17T10:00:01Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+                "value": "HIDyUMj4F6HC2mgYbeiPsmouH28ingwJHhN1vdcjiyo9u7rdpYC0pCm4ZnNlyD4Xzn7GMo3msDtz2/0Q3ettCA=="
+              }
+            }
+          },
+          "receipt_canonical": "nonce:rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a|product_id:prod-001|capability_id:translate.multi@v2|price_usd:0.4|timestamp:2026-12-17T10:00:00Z|success:1|latency_ms:8100",
+          "canonical": "receipt_binding:1|0e11da48b197335f1d4ba09c6464d6d45a8e2e40443492d5e1023a1c8a3810ce"
+        },
+        {
+          "order": "B",
+          "request": {
+            "headers": {},
+            "input": {
+              "text": "Grüß Gott",
+              "target": "en"
+            }
+          },
+          "response": {
+            "success": true,
+            "result": {
+              "translation": "Good day",
+              "detected": "de"
+            },
+            "receipt": {
+              "nonce": "rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+              "product_id": "prod-001",
+              "capability_id": "translate.multi@v2",
+              "price_usd": 0.4,
+              "latency_ms": 8100,
+              "success": true,
+              "timestamp": "2026-12-17T10:05:00Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "value": "ht3+BWaMO4oROTsun1aPbrKIonHkFIYYWPlm5WC65KsofVpU/1mez5oATKNgrvDpQYZf/HXGGP9VvBb2q9gXCw=="
+              }
+            },
+            "receipt_binding": {
+              "v": 1,
+              "hub": "https://test-hub.example.com",
+              "receipt_nonce": "rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+              "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+              "input_sha256": "f86633dee4992f64f52631c2ce6bcfc6d31b589f6106c700c641441f9baa719e",
+              "output_member": "result",
+              "output_sha256": "eb57267a733d4d8e9df4fa2bcf2cbbb6e86bb5ed1d05e85cf840c3807ccda031",
+              "client_nonce": null,
+              "timestamp": "2026-12-17T10:05:01Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+                "value": "n/qMPhUuuKLDBwvfGVS9EFMJgOEU3J8InV8ignaEbhj34c50rs6V4/OVuk7xXKXYDqlzpqYO8CS9LhDCt8A0CA=="
+              }
+            }
+          },
+          "receipt_canonical": "nonce:rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b|product_id:prod-001|capability_id:translate.multi@v2|price_usd:0.4|timestamp:2026-12-17T10:05:00Z|success:1|latency_ms:8100",
+          "canonical": "receipt_binding:1|1c25e8b7579c9aa7eafefc513914fc2d19f8fdedc77122a678587ae222bf156f"
+        }
+      ],
+      "expected": {
+        "signature_valid": [
+          true,
+          true
+        ],
+        "input_matches": [
+          true,
+          true
+        ],
+        "output_matches": [
+          true,
+          true
+        ],
+        "receipt_matches": [
+          true,
+          true
+        ],
+        "differing_signed_fields": [
+          "receipt_nonce",
+          "timestamp"
+        ],
+        "binding_of_one_with_response_of_other": {
+          "receipt_matches": false
+        },
+        "complete_response_of_one_presented_for_the_other_order": "every check passes: the buyer of the other order holds no value to compare",
+        "order_attribution": "unresolved: no buyer-chosen value is bound"
+      }
+    },
+    "distinct_buyer_nonces": {
+      "description": "Each order sent its own X-Client-Nonce. Each binding names its own order's nonce; checked against the other order's nonce, client_nonce_matches is false.",
+      "deliveries": [
+        {
+          "order": "A",
+          "request": {
+            "headers": {
+              "X-Client-Nonce": "order-A-7f3c1e"
+            },
+            "input": {
+              "text": "Grüß Gott",
+              "target": "en"
+            }
+          },
+          "response": {
+            "success": true,
+            "result": {
+              "translation": "Good day",
+              "detected": "de"
+            },
+            "receipt": {
+              "nonce": "rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+              "product_id": "prod-001",
+              "capability_id": "translate.multi@v2",
+              "price_usd": 0.4,
+              "latency_ms": 8100,
+              "success": true,
+              "timestamp": "2026-12-17T10:00:00Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "value": "V71QHjA3ZpK3S6No3pHXfs8i1LV1tMKkQ/QyXf/bLpzwlf/jhCMZkUYqFH/oXz5cijUcob4wlPd7QmDrbyXFCA=="
+              }
+            },
+            "receipt_binding": {
+              "v": 1,
+              "hub": "https://test-hub.example.com",
+              "receipt_nonce": "rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a",
+              "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+              "input_sha256": "f86633dee4992f64f52631c2ce6bcfc6d31b589f6106c700c641441f9baa719e",
+              "output_member": "result",
+              "output_sha256": "eb57267a733d4d8e9df4fa2bcf2cbbb6e86bb5ed1d05e85cf840c3807ccda031",
+              "client_nonce": "order-A-7f3c1e",
+              "timestamp": "2026-12-17T10:00:01Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+                "value": "Z61tmh2goWmWU0AJagFlswIFx2Px+n/vwZSL9NMeLsZg0uXtpiXrtcg8ed2F01sUfNvHp2hSQT9BmfsxUh62Dg=="
+              }
+            }
+          },
+          "receipt_canonical": "nonce:rcpt_0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a|product_id:prod-001|capability_id:translate.multi@v2|price_usd:0.4|timestamp:2026-12-17T10:00:00Z|success:1|latency_ms:8100",
+          "canonical": "receipt_binding:1|a494f22741d21b8f699b97ec72b1166694da43f6307f32aa764be793f86d586a"
+        },
+        {
+          "order": "B",
+          "request": {
+            "headers": {
+              "X-Client-Nonce": "order-B-2d9a64"
+            },
+            "input": {
+              "text": "Grüß Gott",
+              "target": "en"
+            }
+          },
+          "response": {
+            "success": true,
+            "result": {
+              "translation": "Good day",
+              "detected": "de"
+            },
+            "receipt": {
+              "nonce": "rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+              "product_id": "prod-001",
+              "capability_id": "translate.multi@v2",
+              "price_usd": 0.4,
+              "latency_ms": 8100,
+              "success": true,
+              "timestamp": "2026-12-17T10:05:00Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "value": "ht3+BWaMO4oROTsun1aPbrKIonHkFIYYWPlm5WC65KsofVpU/1mez5oATKNgrvDpQYZf/HXGGP9VvBb2q9gXCw=="
+              }
+            },
+            "receipt_binding": {
+              "v": 1,
+              "hub": "https://test-hub.example.com",
+              "receipt_nonce": "rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+              "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+              "input_sha256": "f86633dee4992f64f52631c2ce6bcfc6d31b589f6106c700c641441f9baa719e",
+              "output_member": "result",
+              "output_sha256": "eb57267a733d4d8e9df4fa2bcf2cbbb6e86bb5ed1d05e85cf840c3807ccda031",
+              "client_nonce": "order-B-2d9a64",
+              "timestamp": "2026-12-17T10:05:01Z",
+              "signature": {
+                "algorithm": "ed25519",
+                "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+                "value": "psADRCIVrew5F3MnrtCBUjXH8cP+l5d8mfasl6JKKIIevTCTQaaE0dQfc8t9R34N3VFQnZdYz9FMlNFzaGlVAg=="
+              }
+            }
+          },
+          "receipt_canonical": "nonce:rcpt_0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b|product_id:prod-001|capability_id:translate.multi@v2|price_usd:0.4|timestamp:2026-12-17T10:05:00Z|success:1|latency_ms:8100",
+          "canonical": "receipt_binding:1|2ba4f00e2f2d23ef554a34ccdecc07297db7140041ea631d910d9715c0bbd818"
+        }
+      ],
+      "expected": {
+        "signature_valid": [
+          true,
+          true
+        ],
+        "client_nonce_matches_own": [
+          true,
+          true
+        ],
+        "client_nonce_matches_other": [
+          false,
+          false
+        ],
+        "differing_signed_fields": [
+          "client_nonce",
+          "receipt_nonce",
+          "timestamp"
+        ],
+        "binding_of_one_with_response_of_other": {
+          "receipt_matches": false
+        },
+        "complete_response_of_one_presented_for_the_other_order": "client_nonce_matches is false against the other order's nonce",
+        "order_attribution": "resolved by client_nonce"
+      }
+    }
+  }
+}
