@@ -387,6 +387,24 @@ input unpaid to `endpoint` and reads the `402` as the evidence, and routed calls
 input there. An `endpoint` on any other origin is ignored. A tool that has a `capability_id` is a
 hub-protocol listing and goes through the invoke route as before.
 
+**Sample requests.** A tool MAY carry `representative_queries`: one to five plain-text strings of 3
+to 160 characters, each a request a buyer might make that the tool serves, written by its publisher
+(2 to 5 is what ARD 1.0 asks of an entry, §4.2). A hub keeps them as the publisher wrote them,
+drops a string that holds a control character, an angle bracket or a URL rather than repairing it,
+republishes them unchanged in its own manifest (for a federated row too) and in its Agentic
+Resource Discovery entry as `representativeQueries`, and MUST NOT write them for a listing it did
+not publish. A capability published to a hub through `POST /ai-market/v2/supply/register` takes the
+same field in its manifest.
+
+**The publisher's ARD entry.** A hub that serves Agentic Resource Discovery MAY carry, on each
+tool it publishes itself, `ard_entry`: its own ARD entry for that capability (`identifier` in the
+`urn:air:<its host>:…` form, `type`, `url`, `digest`, `version`) with one `trustManifests` element
+signed under `did:web:<its host>`. A hub that copies the tool keeps the entry only when that
+manifest verifies under the key it has pinned for the peer and every name and URL in it is on the
+peer's host; it then lists the capability under the publisher's identifier, URL, digest and
+signature (ARD 1.0 Appendix C: preserve the identifier exactly) instead of a name of its own, and
+never signs it itself. A tool copied from a third hub carries no `ard_entry`.
+
 ### 3.2. Federated Search
 
 ```

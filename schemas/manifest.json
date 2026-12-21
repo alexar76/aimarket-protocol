@@ -58,7 +58,9 @@
           "source_hub_name": {"type": "string"},
           "routed_price_usd": {"type": "number"},
           "routing_fee_bps": {"type": "integer"},
-          "trust_score": {"type": "number", "minimum": 0, "maximum": 1}
+          "trust_score": {"type": "number", "minimum": 0, "maximum": 1},
+          "representative_queries": {"description": "An array of sample requests a buyer might make that this tool serves, written by its publisher (spec §3.1). Unconstrained here on purpose: a hub keeps up to five strings of 3-160 characters and drops anything else instead of refusing the whole manifest; it republishes them unchanged (ARD 1.0 representativeQueries)."},
+          "ard_entry": {"description": "The publishing hub's own signed ARD entry for this tool (spec §3.1): identifier (urn:air on its host), type, url, digest, version and one trustManifests element under did:web:<its host>. Unconstrained here; a hub keeps it only when it verifies under the peer's pinned key."}
         }
       }
     },
