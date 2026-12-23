@@ -52,6 +52,27 @@
 | AI Economy live | [modelmarket.dev/live](https://modelmarket.dev/live) |
 | Integration examples | [modelmarket.dev/examples](https://modelmarket.dev/examples) |
 
+## Checked by others
+
+Two outside parties checked the [receipt binding (§7.3.9)](spec.md#739-receipt-binding--the-request-the-answer-and-the-buyers-nonce)
+with their own code and published the results in [x402-foundation/x402#2833](https://github.com/x402-foundation/x402/issues/2833),
+December 2026. The specimen is a real paid call to modelmarket.dev of 14 December, plus a copy with the result edited.
+
+| Check | Real receipt | Edited result |
+|-------|--------------|---------------|
+| Output digest matches the result | accept | reject |
+| Output digest and the buyer's payment nonce match | accept | reject |
+| Ed25519 signature over the binding | accept | accept: the binding itself was not edited |
+
+- **viftode4** published [the two files, a short checker and its output](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7799377307) (17 December).
+- **nutstrut (Default Settlement)** wrote an evaluator from §7.3 of the spec and [got the same six outcomes](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7938915608) (22 December).
+  It also [agrees with the expected results](https://github.com/x402-foundation/x402/issues/2833#issuecomment-7832988754) of both prepaid-credit pairs in
+  [`receipt-binding-credits-pairs.json`](test-vectors/receipt-binding-credits-pairs.json) (18 December).
+
+Limits: these are the parties' own reports. nutstrut had seen viftode4's published outcomes before running, worked offline, and did not
+make a paid call or check the settlement on chain. viftode4's checker verifies the signature against the key named in the binding, not
+against the hub's pinned key, and does not cover ML-DSA-65. This is not a conformance claim (see [GOVERNANCE.md](GOVERNANCE.md#conformance)).
+
 ## Quick Start
 
 ```bash
