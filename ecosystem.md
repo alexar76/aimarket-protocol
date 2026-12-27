@@ -379,7 +379,6 @@ flowchart LR
   PRE --> EXEC["Execute at provider"]
   EXEC --> POST["post-check chain"]
   POST --> P1["aimarket-provenance"]:::hook
-  POST --> P2["aimarket-tee"]:::hook
   POST --> P3["aimarket-reputation"]:::hook
   POST --> OUT["Response + BOM + receipts"]
 ```

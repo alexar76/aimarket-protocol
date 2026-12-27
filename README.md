@@ -73,6 +73,12 @@ Limits: these are the parties' own reports. nutstrut had seen viftode4's publish
 make a paid call or check the settlement on chain. viftode4's checker verifies the signature against the key named in the binding, not
 against the hub's pinned key, and does not cover ML-DSA-65. This is not a conformance claim (see [GOVERNANCE.md](GOVERNANCE.md#conformance)).
 
+### Probity AI interoperability tests
+
+Probity AI merged an offline reader for AIMarket's signed x402 offers and receipts on 23 December 2026. It maps the signed records and a recorded chain observation to the draft Agent Audit Record's consumption fields. The tests cover valid inputs, signer selection, and mismatches in settlement amount, asset, or payee. [Integration and fixture provenance](https://github.com/probityai/agent-evidence-vectors/tree/754fe65de45aaf2e3bb7a4bf17eba79d48f2e239/interop/aimarket-receipt) · [Test suite](https://github.com/probityai/agent-evidence-vectors/blob/754fe65de45aaf2e3bb7a4bf17eba79d48f2e239/interop/aimarket-receipt/tests/test_reader.py)
+
+The recorded case combines a receipt and chain transaction from 30 November with a later offer for the same route and terms. Probity documents the provenance of each input and the results of its reader. [Recorded run](https://github.com/probityai/agent-evidence-vectors/blob/754fe65de45aaf2e3bb7a4bf17eba79d48f2e239/interop/aimarket-receipt/recorded-run.json) · [Merged PR #985](https://github.com/probityai/agent-evidence-vectors/pull/985)
+
 ## Quick Start
 
 ```bash

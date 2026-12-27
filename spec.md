@@ -1128,7 +1128,8 @@ pinned key, §2.4; with ML-DSA-65, the PQ key pinned with it, §7.3.8), never ag
 and compare `client_nonce` with the nonce it sent. A binding names a receipt only when the
 receipt verifies under the key in `receipt_signer`.
 `POST /ai-market/v2/receipts/verify` does this for a binding signed by the hub itself or by an
-active peer it has pinned, when sent `receipt`, `response`, `input` and `client_nonce`.
+active peer it has pinned, when sent `receipt`, `response`, `input` and `client_nonce`, for every
+version below.
 `test-vectors/receipt-binding-signed.json` is the normative example.
 
 **Version 2: the payment.** Version 1 ties a delivery to a call, not to the order that paid for
@@ -1170,19 +1171,87 @@ delivery made for one order verifies for the other. When the buyer paid the call
   identical input and output, once without a `client_nonce` (both bindings verify and differ only in
   `receipt_nonce` and `timestamp`, which the hub chose) and once with a distinct `client_nonce` each.
 
+**Version 3: what the digests are over.** Versions 1 and 2 do not say in the binding which bytes
+were hashed, and the rule they use spells numbers as one language does (see the serialization limit
+below). Version 3 names the rule and uses one every language has: RFC 8785.
+
+```json
+"receipt_binding": {
+  "v": 3,
+  "hub": "<URL of the hub that answered>",
+  "receipt_nonce": "<the receipt's nonce>",
+  "receipt_signer": "<base64 Ed25519 key that signed the receipt>" | null,
+  "canonicalization": "rfc8785",
+  "input_sha256": "<hex>",
+  "output_member": "result" | "output",
+  "output_media_type": "application/json",
+  "output_sha256": "<hex>",
+  "client_nonce": "<the buyer's nonce>" | null,
+  "timestamp": "<RFC 3339, UTC>",
+  "payment": {"scheme": "x402", "network": "…", "payer": "…", "nonce": "…"} | null,
+  "signature": {"algorithm": "ed25519", "public_key": "<base64>", "value": "<base64>"}
+}
+```
+
+- `canonicalization` names the bytes under every digest of this binding. Its only value is
+  `rfc8785`: `input_sha256` and `output_sha256` are the SHA-256 of the RFC 8785 (JCS) bytes of the
+  request's `input` and of the answer's `output_member` value. They are digests of a JSON value,
+  not of the bytes on the wire: the hub does not send the answer canonicalized, and the binding
+  travels inside the same body. A verifier parses the answer and canonicalizes the member.
+  A verifier MUST treat a `canonicalization` it does not know as digests it cannot check.
+- `output_media_type` is the media type of the value the output digest covers, which is also the
+  type the answer is served as. A hub that binds a JSON value writes `application/json`.
+- `payment` is always present: the object of version 2 when the buyer paid the call over x402,
+  `null` otherwise. The rules of version 2 about whose payment is bound apply unchanged.
+- The signed bytes are
+
+  ```
+  receipt_binding:3|{sha256 hex of the RFC 8785 bytes of the twelve fields}
+  ```
+
+  over exactly `v, hub, receipt_nonce, receipt_signer, canonicalization, input_sha256,
+  output_member, output_media_type, output_sha256, client_nonce, timestamp, payment`. `v` is the
+  JSON integer `3`; a binding relabelled to or from another version does not verify.
+- RFC 8785 serializes a number as ECMAScript does (its section 3.2.2.3), so `21.0` and `21` are the
+  same bytes, `1e-07` is `1e-7`, and a client that parsed the answer in any language recomputes the
+  digest from what it holds. Property names sort as UTF-16 code units (section 3.2.3), which
+  differs from code-point order for a name outside the Basic Multilingual Plane.
+- A hub MUST NOT issue a version 3 binding for a value RFC 8785 cannot carry: an integer beyond
+  ±(2^53 − 1), a string with a lone surrogate. For such an answer or input it issues the version 1
+  or 2 binding instead, and the buyer sees that in `v`. Narrowing the number would give a digest
+  both sides can compute over two different values.
+- A buyer asks for version 3 with `X-Receipt-Binding-Version: 3`, and for the earlier form with
+  `2`. A hub MAY issue version 3 to a buyer who named none. A hub that does not know the header,
+  or the value in it, answers in the form it uses by default and MUST NOT refuse the call for it;
+  the buyer reads `v`. On a retry under `Idempotency-Key` the first answer and its binding stand.
+- **Media type check.** A buyer who recorded the `Content-Type` of the answer compares it with
+  `output_media_type`: the essence (`type/subtype`, case-insensitive) decides, and a difference in
+  parameters only (a `charset` on one side) is reported apart from it and is not a mismatch.
+  A media type nobody observed is not a match: the verifier reports no result for it. A version 1
+  or 2 binding names no media type and never matches one. `POST /ai-market/v2/receipts/verify`
+  does this when sent `content_type` (`media_type_matches`, and `media_type_parameters_match` when
+  the essence matched). An answer that is not JSON at all carries no binding the buyer could read,
+  so this check serves a verifier that holds the binding and the observed type as stored evidence.
+- A matching output digest proves that this JSON value is the one the hub signed for this call. It
+  does not say the answer was correct, useful or accepted: those are other statements, made by
+  other records.
+- `test-vectors/receipt-binding-v3-signed.json` is the normative example: an unpaid and a paid
+  delivery of an answer with fractions, an exponent and a property name outside the BMP, the
+  canonical bytes of the input and the output, and the expected media type results.
+  `test-vectors/verify_binding_v3.mjs` recomputes all of it with Node alone.
+
 **Retries.** The nonce is part of the request for `Idempotency-Key` and for an escrow call keyed
 on its authorization: a retry under the same key with the same body and nonce is answered with
 the first answer and its binding, a retry with another nonce is refused as a different request
 (422 `idempotency_key_reused`), and a malformed nonce is refused without being kept as the key's
 answer. A client that retries MUST reuse its nonce.
 
-**Serialization limit.** The digests use the receipt v2 field rule above, which spells numbers
+**Serialization limit of versions 1 and 2.** Their digests use the receipt v2 field rule above, which spells numbers
 as Python does: `21.0` stays `21.0`, `1e-07` is `1e-07`. A client in another language whose JSON
 parser turns `21.0` into `21` cannot recompute `output_sha256` from a re-serialized answer;
 it should splice the answer's body text, unparsed, into a `/receipts/verify` request as
 `response`, so the hub parses it the way it hashed it. Hashing the received bytes does not work
-in general: the hub does not send the answer with sorted keys. A later binding version may move
-both digests to the §4 canonical form (RFC 8785).
+in general: the hub does not send the answer with sorted keys. Version 3 does not have this limit.
 
 **Not covered yet.** An escrow answer resumed after an interrupted capture is replayed from its
 checkpoint without a binding, and A2A task artifacts do not carry the binding of the invoke
@@ -1194,6 +1263,10 @@ held it before adding its own members, which a buyer cannot reconstruct exactly.
 > which bind a request hash, a response hash and a caller nonce in one flat signed object.
 > **Amended 2026-11-11** after a review of the port into main: who fills `receipt_signer`, PQ
 > key pinning, retries under `Idempotency-Key`, the serialization limit and the gaps above.
+> **Version 3 added 2026-12-26.** The x402 delivery-receipt thread (x402-foundation/x402#2833)
+> had moved to two questions a receipt should answer by itself: which bytes the digest covers,
+> and which media type was promised. Versions 1 and 2 answered the first only in this document
+> and the second not at all.
 
 ### 7.4. URL safety
 

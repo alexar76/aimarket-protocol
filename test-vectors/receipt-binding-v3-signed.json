@@ -1,0 +1,181 @@
+{
+  "description": "Receipt binding version 3 (spec §7.3.9): the binding names its canonicalization (rfc8785) and the media type of the value it digests, and always carries payment, null when the buyer did not pay over x402. Both digests and the signed bytes are SHA-256 over RFC 8785 bytes.",
+  "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+  "canonical_bytes": {
+    "input": "{\"city\":\"Zürich\",\"days\":2,\"threshold\":1e-7,\"units\":\"metric\"}",
+    "output": "{\"feels_like_c\":19.5,\"hours\":[1,2.5,3e+21,1e+21,123456789012345680000],\"humidity\":0.61,\"note\":\"Föhn \\\"warm\\\"\\twind\",\"pressure_trend\":-1e-7,\"station_id\":9007199254740991,\"sum_check\":0.30000000000000004,\"temperature_c\":21,\"😀\":\"a name outside the BMP\",\"דּ\":\"a name above U+E000\"}"
+  },
+  "deliveries": [
+    {
+      "order": "credits",
+      "request": {
+        "headers": {
+          "X-Receipt-Binding-Version": "3",
+          "X-Client-Nonce": "agent-task-0042"
+        },
+        "input": {
+          "city": "Zürich",
+          "units": "metric",
+          "threshold": 1e-07,
+          "days": 2.0
+        }
+      },
+      "response": {
+        "success": true,
+        "result": {
+          "temperature_c": 21.0,
+          "feels_like_c": 19.5,
+          "pressure_trend": -1e-07,
+          "humidity": 0.61,
+          "sum_check": 0.30000000000000004,
+          "station_id": 9007199254740991,
+          "note": "Föhn \"warm\"\twind",
+          "דּ": "a name above U+E000",
+          "😀": "a name outside the BMP",
+          "hours": [
+            1,
+            2.5,
+            3e+21,
+            1e+21,
+            1.2345678901234568e+20
+          ]
+        },
+        "receipt": {
+          "nonce": "rcpt_test001",
+          "product_id": "prod-001",
+          "capability_id": "translate.multi@v2",
+          "price_usd": 0.4,
+          "latency_ms": 8100,
+          "success": true,
+          "timestamp": "2026-08-28T09:00:50Z",
+          "signature": {
+            "algorithm": "ed25519",
+            "value": "ZM1yI5B1fj9pEBNM2tpmgmZDaCg1+VVw50NrgredPWaQe9ggCRumdaVGaXirDHbnPJCzIjYPDj+v9WhfiXreDQ=="
+          }
+        },
+        "receipt_binding": {
+          "v": 3,
+          "hub": "https://test-hub.example.com",
+          "receipt_nonce": "rcpt_test001",
+          "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+          "canonicalization": "rfc8785",
+          "input_sha256": "dfd4fc2cf4f38a5c488384454f24c8ead0719105f6398199c19097da69c10ccd",
+          "output_member": "result",
+          "output_media_type": "application/json",
+          "output_sha256": "53e22d96adf6b5ed77b4d41143c2d3befebfc6d307d497a7c63ebb361d1b3e5f",
+          "client_nonce": "agent-task-0042",
+          "timestamp": "2026-12-26T12:00:00Z",
+          "payment": null,
+          "signature": {
+            "algorithm": "ed25519",
+            "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+            "value": "pFnmHrWm6RsS+i8WbSgG44sunLNCVjvpk6z0vl9RNUOn3k//6OoYpm6GIemxGDXG6sbUqfVPhK5hGBF+UzqLAA=="
+          }
+        }
+      },
+      "canonical": "receipt_binding:3|f48bfe7ce7fbeae4b61b35ef3e2950552831e35223f90a1125ef907bc476ec03"
+    },
+    {
+      "order": "x402",
+      "request": {
+        "headers": {
+          "X-Receipt-Binding-Version": "3"
+        },
+        "input": {
+          "city": "Zürich",
+          "units": "metric",
+          "threshold": 1e-07,
+          "days": 2.0
+        },
+        "payment_nonce": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+      },
+      "response": {
+        "success": true,
+        "result": {
+          "temperature_c": 21.0,
+          "feels_like_c": 19.5,
+          "pressure_trend": -1e-07,
+          "humidity": 0.61,
+          "sum_check": 0.30000000000000004,
+          "station_id": 9007199254740991,
+          "note": "Föhn \"warm\"\twind",
+          "דּ": "a name above U+E000",
+          "😀": "a name outside the BMP",
+          "hours": [
+            1,
+            2.5,
+            3e+21,
+            1e+21,
+            1.2345678901234568e+20
+          ]
+        },
+        "receipt": {
+          "nonce": "rcpt_test001",
+          "product_id": "prod-001",
+          "capability_id": "translate.multi@v2",
+          "price_usd": 0.4,
+          "latency_ms": 8100,
+          "success": true,
+          "timestamp": "2026-08-28T09:00:50Z",
+          "signature": {
+            "algorithm": "ed25519",
+            "value": "ZM1yI5B1fj9pEBNM2tpmgmZDaCg1+VVw50NrgredPWaQe9ggCRumdaVGaXirDHbnPJCzIjYPDj+v9WhfiXreDQ=="
+          }
+        },
+        "receipt_binding": {
+          "v": 3,
+          "hub": "https://test-hub.example.com",
+          "receipt_nonce": "rcpt_test001",
+          "receipt_signer": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+          "canonicalization": "rfc8785",
+          "input_sha256": "dfd4fc2cf4f38a5c488384454f24c8ead0719105f6398199c19097da69c10ccd",
+          "output_member": "result",
+          "output_media_type": "application/json",
+          "output_sha256": "53e22d96adf6b5ed77b4d41143c2d3befebfc6d307d497a7c63ebb361d1b3e5f",
+          "client_nonce": null,
+          "timestamp": "2026-12-26T12:00:05Z",
+          "payment": {
+            "scheme": "x402",
+            "network": "eip155:8453",
+            "payer": "0x6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e",
+            "nonce": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
+          },
+          "signature": {
+            "algorithm": "ed25519",
+            "public_key": "11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=",
+            "value": "zZHJfx+mkpJO4qXTDD5DMlmsF1WACmiQMLq1SDNf1k3Gcmx7ETjN5NTDeQBZPpfT0X9fb7CYv3/l4k3AvYb+Aw=="
+          }
+        }
+      },
+      "canonical": "receipt_binding:3|68a9d47d4306dacbcbcbadc4968b0c951881a619d7b1584770e6bce8c0461c6a"
+    }
+  ],
+  "media_type_checks": [
+    {
+      "observed": "application/json",
+      "media_type_matches": true,
+      "media_type_parameters_match": true
+    },
+    {
+      "observed": "Application/JSON; charset=UTF-8",
+      "media_type_matches": true,
+      "media_type_parameters_match": false
+    },
+    {
+      "observed": "text/html; charset=utf-8",
+      "media_type_matches": false
+    },
+    {
+      "observed": "application/problem+json",
+      "media_type_matches": false
+    },
+    {
+      "observed": "not a media type",
+      "media_type_matches": false
+    },
+    {
+      "observed": null
+    }
+  ],
+  "legacy_output_json": "{\"feels_like_c\":19.5,\"hours\":[1,2.5,3e+21,1e+21,1.2345678901234568e+20],\"humidity\":0.61,\"note\":\"Föhn \\\"warm\\\"\\twind\",\"pressure_trend\":-1e-07,\"station_id\":9007199254740991,\"sum_check\":0.30000000000000004,\"temperature_c\":21.0,\"דּ\":\"a name above U+E000\",\"😀\":\"a name outside the BMP\"}"
+}
