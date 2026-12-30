@@ -1,13 +1,13 @@
 ---
 title: "A Discovery Document and Signed Catalogue for Capability Marketplaces"
 abbrev: "Marketplace Discovery"
-docname: draft-artamokhov-dawn-marketplace-discovery-04
+docname: draft-artamokhov-dawn-marketplace-discovery-05
 category: std
 ipr: trust200902
 submissiontype: IETF
 area: Internet
 workgroup: Network Working Group
-date: 2026-12-14
+date: 2026-12-30
 keyword:
   - agents
   - discovery
@@ -64,10 +64,12 @@ informative:
       -
         ins: Y. Cui
       -
+        ins: C. Du
+      -
         ins: K. Yao
-    date: 2026-11
+    date: 2026-12
     seriesinfo:
-      Internet-Draft: draft-cui-dawn-mdi-model-02
+      Internet-Draft: draft-cui-dawn-mdi-model-04
   FEDERATION:
     title: "Federation Between Capability Indexes: Crawl, Reciprocal Identification and Admission"
     author:
@@ -585,23 +587,23 @@ under one is valid under the other.
 # Relation to the MDI model {#mdi}
 {:numbered="false"}
 
-{{MDI}} describes the minimum public discovery information (MDI) for one entity and lists
-what a binding has to specify (its Section 9). This appendix records how the discovery
-document carries MDI. It is not a complete binding.
+{{MDI}} describes the Minimum Discoverable Information (MDI) of one resource: the
+information needed to find it and to take a next step with it. This appendix records how
+the discovery document carries the elements of that model as of its revision -04.
 
-A discovery document is one MDI instance, and its entity is the index.
+A discovery document is one MDI instance, and its resource is the index. A reader supplies
+the "https" origin; the document returned is the Discovery Information.
 
 | MDI element | Discovery document |
 |---|---|
 | Name | the URI of the discovery document, implicit in the carrier |
-| Display Name | `name` |
+| Endpoint, continued discovery | `catalogue_url`, with the versions in `protocol_versions` |
+| Freshness | not carried; `generated_at` is the generation time, not a validity period |
 | Entity Type | not carried; the well-known suffix implies an index |
-| Endpoint, continuing discovery | `catalogue_url`, with the versions in `protocol_versions` |
-| Freshness | `generated_at`, the generation time only |
-| Stable Identifier | not carried |
+| Display Name | `name` |
 | Authentication Hint | not carried; neither document requires authentication |
-| Trust Reference | `signer_public_key` and `signature_profile` |
-| Extensions | `capabilities_count`, `peers` |
+| Stable Identifier | not carried |
+| Extension | `signer_public_key`, `signature_profile`, `capabilities_count`, `peers` |
 
 Names:
 : The naming scope of the Name is the "https" origin of the document. `name` is not unique
@@ -614,8 +616,14 @@ Endpoints:
   documents also carry `mcp_endpoint`, an Endpoint for interaction over MCP, which this
   document does not define.
 
+Extensions:
+: {{MDI}} has no element for a key or a signature profile, so `signer_public_key` and
+  `signature_profile` are Extensions. None of the four is mandatory in the sense of {{MDI}}:
+  a reader ignores members it does not recognise ({{discovery}}). A reader that does not
+  recognise the signature profile cannot verify the catalogue ({{verify}}).
+
 Peers:
-: `peers` points to other entities, so it is not an Endpoint of this instance. Traversal
+: `peers` points to other resources, so it is not an Endpoint of this instance. Traversal
   depth and loop handling are specified in {{FEDERATION}}.
 
 Integrity and origin:
@@ -630,8 +638,8 @@ Change and replay:
   ({{digest}}) with that of the last verified catalogue. Because `generated_at` is in the signed string, a
   reader can also detect a catalogue older than one it has already verified ({{freshness}}).
 
-Neither document carries a validity window or a refresh hint; MDI's Freshness has members for
-both. A reader applies a maximum age of its own choosing ({{freshness}}).
+Neither document carries a validity period, which is what MDI's Freshness gives. A reader
+applies a maximum age of its own choosing ({{freshness}}).
 
 # Implementation experience
 {:numbered="false"}
@@ -644,6 +652,15 @@ These failures in deployed implementations led to requirements in this document:
 * Three verifiers failed on a signature encoded as a bare string ({{signature-object}}).
 * A widely used Ed25519 library accepted a signature under a small-order key for an arbitrary
   message ({{verify}}).
+
+# Changes from -04
+{:numbered="false"}
+
+{{mdi}} now follows revision -04 of {{MDI}}. It expands MDI as Minimum Discoverable
+Information; -04 used the words of that document's title. The table has the eight elements
+of -04: Trust Reference is gone, so the signing key and the signature profile are listed as
+Extensions, and `generated_at` is no longer mapped to Freshness, which is a validity period.
+No requirement changed.
 
 # Changes from -03
 {:numbered="false"}
@@ -693,4 +710,4 @@ ignore unrecognised members applies to readers; -00 said "index".
 {:numbered="false"}
 
 Thanks to the authors of {{I-D.jimenez-dawn-discovery-landscape}}, and to Chenguang Du and
-Siyu Deng for the discussion of minimum discovery information on the DAWN list.
+Siyu Deng for the discussion of the MDI model on the DAWN list.

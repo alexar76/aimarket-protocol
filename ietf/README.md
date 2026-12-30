@@ -8,7 +8,7 @@ the author's proposals.
 
 | File | Subject | Requested category | Where it is aimed |
 |---|---|---|---|
-| `draft-artamokhov-dawn-marketplace-discovery-04.md` | the discovery document at a well-known URI, the signed catalogue, key pinning, catalogue freshness, the `ed25519-pipe-2` signature profile (= spec §2.1, §7.3.1–7.3.2, §7.3.7) | Standards Track | the discovery document: DAWN's minimum public discovery information for "a service such as a catalog"; the catalogue, its profile, key pinning and freshness: adjacent work, labelled so in §1.2 since -03 |
+| `draft-artamokhov-dawn-marketplace-discovery-05.md` | the discovery document at a well-known URI, the signed catalogue, key pinning, catalogue freshness, the `ed25519-pipe-2` signature profile (= spec §2.1, §7.3.1–7.3.2, §7.3.7) | Standards Track | the discovery document: DAWN's minimum public discovery information for "a service such as a catalog"; the catalogue, its profile, key pinning and freshness: adjacent work, labelled so in §1.2 since -03 |
 | `draft-artamokhov-dawn-index-federation-02.md` | crawl, reciprocal identification, announcement, admission (pending ≠ admitted), catalogue preview (= spec §2.2–2.6) | Experimental | input to DAWN's gap analysis — `draft-jimenez-dawn-discovery-landscape` §6.2 names "no interoperable federation between directories" |
 
 The IETF formed the **DAWN working group** (Discovery of Agents With Names, charter-ietf-dawn-01)
@@ -133,6 +133,15 @@ state is recorded below this line as it happens.
   (none). The federation draft stays at -01 (-02 still unsubmitted).
   **Posted 2026-12-14 20:03:14 UTC** (author approved; datatracker rev 04, expires 2027-06-17;
   https://www.ietf.org/archive/id/draft-artamokhov-dawn-marketplace-discovery-04.txt answers 200).
+- **Discovery -05, local only, NOT submitted (2026-12-30).** The file was renamed from -04, which stays the posted
+  revision. One change, in the appendix "Relation to the MDI model": it now follows draft-cui-dawn-mdi-model-04
+  (20 December). MDI is expanded as Minimum Discoverable Information (-04 used the words of that draft's title); the
+  table has the eight elements of -04 (Trust Reference is gone, so the key and the signature profile are Extensions;
+  `generated_at` is no longer mapped to Freshness, which is a validity period); "entity" became "resource". No
+  requirement changed. Builds clean. Before submitting: on 30 December Adrian Farrel asked the list whether to rename
+  MDI, MVD and Discovery Information (proposed: Discovery Input Information, Core Discovery Information, Discovery
+  Output Information); if the names change, change them here once. Aim: one submission before the interim of
+  26 January 2027.
 - The datatracker API (`/api/submission`) needs a datatracker account on the author's email; without one it
   answers `No such user`. The web form needs no account.
 
