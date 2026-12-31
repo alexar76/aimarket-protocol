@@ -4,7 +4,7 @@
 <p align="center">
   <a href="https://github.com/alexar76/aimarket-protocol/actions/workflows/ci.yml"><img src="https://github.com/alexar76/aimarket-protocol/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="docs/badges/coverage.svg"><img src="docs/badges/coverage.svg" alt="Test coverage" /></a>
-  <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: Apache-2.0 OR MIT" /></a>
+  <a href="LICENSING.md"><img src="docs/badges/license.svg" alt="License: Apache-2.0 OR MIT" /></a>
 </p>
 <!-- /aicom-readme-badges -->
 

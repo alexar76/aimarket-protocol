@@ -14,7 +14,7 @@ question the project has not yet answered.
     SPDX-License-Identifier: Apache-2.0 OR MIT
 
 Full texts: [`LICENSE-APACHE`](LICENSE-APACHE), [`LICENSE-MIT`](LICENSE-MIT).
-[`LICENSE`](LICENSE) points at both.
+[`LICENSING.md`](LICENSING.md) points at both.
 
 Take whichever suits you; you do not need both, and you never need permission to choose.
 

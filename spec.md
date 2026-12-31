@@ -311,7 +311,11 @@ interval MUST NOT be served.
 2. A hub MAY return them in a separate `observed` array of `/search`, and MUST serve them at
    `GET /ai-market/v2/federation/observed-sellers`, each marked `tier: "observed"` and
    `signed_by_seller: false`, with `observed_at`, `observed_by`, the pinned `pay_to`, the
-   network, the asset and the amount.
+   network, the asset and the amount. When the seller's document gives an example query for a
+   `GET` route (Bazaar: `extensions.bazaar.info.input.queryParams`), the hub MAY show it as
+   `example_request` (`{method, url, query, from}`) beside the unchanged `url`, and MAY use that
+   URL for the one unpaid request that follows a `HEAD` without terms; the row then names it in
+   `probe_url`. It is the seller's example of a complete call, not a term of the offer.
 3. A hub MAY name its observed sellers in its signed root well-known under
    `observed_sellers` (origin, name, routes served, `observed_at`, `observed_by`). The
    signature makes it this hub's statement about what it saw, never the seller's. Another
