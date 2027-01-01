@@ -1,0 +1,12 @@
+# Every six hours: crawlers refuse a catalogue older than seven days, and the page says how long
+# ago the peers were checked.
+[Unit]
+Description=Rebuild the minimal hub every six hours
+
+[Timer]
+OnCalendar=*-*-* 00/6:17:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

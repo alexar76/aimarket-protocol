@@ -1,0 +1,37 @@
+# A minimal hub behind nginx with a Let's Encrypt certificate (certbot --webroot).
+# Replace hub.example.org; the site root is what `minimal_hub.py build --out` writes.
+
+server {
+    listen 80; listen [::]:80;
+    server_name hub.example.org;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
+    location / { return 301 https://hub.example.org$request_uri; }
+}
+
+server {
+    listen 443 ssl; listen [::]:443 ssl;
+    server_name hub.example.org;
+    root /var/www/registry;
+    index index.html;
+
+    ssl_certificate     /etc/letsencrypt/live/hub.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/hub.example.org/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    # The four protocol resources. Two have no extension, so the type is set here. add_header in a
+    # location drops the server's, so the three above are repeated.
+    location ~ ^/(\.well-known/(ai-market\.json|agent-marketplace)|ai-market/v2/(manifest|federation/peers))$ {
+        types { }
+        default_type application/json;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+    }
+    # Netlify/Cloudflare Pages read _headers; here it is only a file nobody needs.
+    location = /_headers { return 404; }
+    location / { try_files $uri $uri/ =404; }
+}

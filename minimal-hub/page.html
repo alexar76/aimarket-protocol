@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#f4f1ea; --ink:#15171c; --mut:#5d6470; --faint:#8b919b;
+  --card:rgba(255,255,255,.62); --card-strong:rgba(255,255,255,.86); --line:rgba(21,23,28,.08);
+  --verified:#0f9e8a; --own:#d6851a; --core:#6b5cf0; --bad:#d2465b;
+  --shadow-rgb:46,36,20;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b0d12; --ink:#eceef3; --mut:#9aa2b0; --faint:#6c7483;
+  --card:rgba(21,25,33,.58); --card-strong:rgba(24,28,37,.9); --line:rgba(255,255,255,.07);
+  --verified:#33d1b6; --own:#f3a743; --core:#8f81ff; --bad:#ff6d80;
+  --shadow-rgb:0,0,0;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-underline-offset:3px}
+.aura{position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;filter:blur(12px);
+  background:
+    radial-gradient(38vmax 38vmax at 18% 12%,color-mix(in srgb,var(--core) 17%,transparent),transparent 70%),
+    radial-gradient(34vmax 34vmax at 86% 22%,color-mix(in srgb,var(--verified) 15%,transparent),transparent 70%),
+    radial-gradient(44vmax 44vmax at 58% 92%,color-mix(in srgb,var(--own) 11%,transparent),transparent 70%);
+  animation:drift 40s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3vmax,-2vmax,0) rotate(7deg) scale(1.06)}}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.glass{background:var(--card);border:1px solid var(--line);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  box-shadow:0 1px 1px rgba(var(--shadow-rgb),.04),0 8px 20px -6px rgba(var(--shadow-rgb),.08),0 32px 64px -20px rgba(var(--shadow-rgb),.18)}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em;min-width:0}
+.brand span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff 0 7%,color-mix(in srgb,var(--core) 60%,#fff) 20%,var(--core) 55%,color-mix(in srgb,var(--core) 45%,#000));
+  box-shadow:0 6px 10px -5px rgba(var(--shadow-rgb),.5)}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav a{font-size:13px;color:var(--mut);text-decoration:none;padding:6px 10px;border-radius:999px;border:1px solid transparent;transition:.25s}
+nav a:hover{color:var(--ink);border-color:var(--line);background:var(--card)}
+
+/* hero */
+.hero{position:relative;height:clamp(460px,68vh,760px)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#scene.dragging{cursor:grabbing}
+.hero .wrap{position:relative;height:100%;display:flex;align-items:flex-end;padding-bottom:40px;pointer-events:none}
+.hero-card{pointer-events:auto;max-width:470px;border-radius:26px;padding:26px 26px 22px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--verified)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 10px;font-weight:700;overflow-wrap:anywhere}
+.lede{margin:0 0 18px;color:var(--mut)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1 1 0;min-width:88px;padding:10px 12px;border-radius:16px;background:var(--card-strong);border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;color:var(--mut);white-space:nowrap}
+.hint{position:absolute;right:24px;bottom:18px;font-size:12px;color:var(--faint);letter-spacing:.04em}
+
+/* sections */
+main{padding:28px 0 40px}
+section{margin:0 0 44px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 16px}
+h2{font-size:22px;letter-spacing:-.02em;margin:0}
+.head p{margin:0;color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:18px}
+.card{min-width:0;border-radius:22px;padding:20px;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}
+.card:hover{transform:translateY(-4px);box-shadow:0 1px 1px rgba(var(--shadow-rgb),.04),0 14px 28px -8px rgba(var(--shadow-rgb),.12),0 44px 80px -24px rgba(var(--shadow-rgb),.26)}
+.card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,100%{outline:2px solid transparent;outline-offset:6px}20%{outline:2px solid var(--c);outline-offset:3px}}
+.card-top{display:flex;gap:14px;align-items:center;min-width:0}
+.orb{--c:var(--verified);flex:none;width:42px;height:42px;border-radius:50%;
+  background:radial-gradient(circle at 33% 28%,#fff 0 6%,color-mix(in srgb,var(--c) 62%,#fff) 20%,var(--c) 54%,color-mix(in srgb,var(--c) 42%,#000) 100%);
+  box-shadow:0 14px 16px -10px rgba(var(--shadow-rgb),.55),inset -3px -5px 9px rgba(0,0,0,.14)}
+.card[data-own="1"] .orb{--c:var(--own)}
+.name{font-weight:650;font-size:17px;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.host{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.host a{text-decoration:none}.host a:hover{text-decoration:underline}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px}
+.badge{--c:var(--verified);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;padding:4px 10px;border-radius:999px;
+  color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
+.badge.own{--c:var(--own)}.badge.bad{--c:var(--bad)}.badge.core{--c:var(--core)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 14px;font-size:12.5px}
+dt{color:var(--faint)}dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;overflow-wrap:anywhere;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;padding:5px 10px;border-radius:12px;background:var(--card-strong);border:1px solid var(--line);
+  max-width:100%;min-width:0;transition:transform .25s,box-shadow .25s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 8px 16px -10px rgba(var(--shadow-rgb),.35)}
+.chip i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chip s{text-decoration:none;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip.bad{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;
+  border-color:color-mix(in srgb,var(--bad) 30%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--card-strong))}
+.chip.bad i{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.chip.bad s{color:var(--bad);font-size:11px;letter-spacing:.02em;white-space:normal;overflow-wrap:anywhere}
+.more{font:inherit;font-size:12.5px;color:var(--mut);background:none;border:1px dashed var(--line);border-radius:12px;padding:5px 10px;cursor:pointer}
+.more:hover{color:var(--ink)}
+.empty{padding:28px;border-radius:22px;color:var(--mut);text-align:center}
+.vouch{border-radius:22px;padding:22px 24px}
+.vouch p{margin:8px 0 0;color:var(--mut)}
+footer{padding:26px 0 40px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* Below 960 px the scene and the card no longer fit side by side: the card goes under the scene. */
+@media (max-width:960px){
+  .hero{height:auto}
+  #scene{position:relative;height:52vh;min-height:320px}
+  .hero .wrap{display:block;margin-top:-40px;padding-bottom:8px}
+  .hero-card{max-width:620px;margin:0 auto}
+  .hint{display:none}
+}
+@media (max-width:720px){
+  .wrap{padding:0 16px}
+  #scene{height:48vh}
+  .hero-card{max-width:none;padding:22px 20px 18px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr)}
+  .stat{min-width:0;padding:9px 12px}.stat b{font-size:20px}
+  .hint{display:none}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  nav a:nth-child(n+2){display:none}
+}
+@media (prefers-reduced-motion:reduce){.aura{animation:none}.card,.chip{transition:none}}
+</style>
+</head>
+<body>
+<div class="aura" aria-hidden="true"></div>
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span id="brand"></span></div>
+  <nav id="links"></nav>
+</div></header>
+<section class="hero">
+  <canvas id="scene" aria-label="Three-dimensional view: this registry at the centre, the peers it verified around it, their tools in orbit"></canvas>
+  <div class="wrap"><div class="hero-card glass">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="stats" id="stats"></div>
+  </div></div>
+  <div class="hint" aria-hidden="true">drag to turn · click a sphere</div>
+</section>
+<main class="wrap">
+  <section>
+    <div class="head"><h2 id="peers-title">Verified peers</h2><p id="peers-note"></p></div>
+    <div class="grid" id="peers"></div>
+  </section>
+  <section id="own-sec" hidden>
+    <div class="head"><h2>Served here</h2><p>Tools this hub serves at its own address.</p></div>
+    <div class="chips" id="own"></div>
+  </section>
+  <section id="held-sec" hidden>
+    <div class="head"><h2>Held back by WARDEN</h2><p id="held-note"></p></div>
+    <div class="grid" id="held"></div>
+  </section>
+  <section class="vouch glass"><h2>What this page vouches for</h2><p id="vouch"></p></section>
+</main>
+<footer><div class="wrap"><span id="foot-left"></span><span id="foot-right"></span></div></footer>
+<script type="application/json" id="hub-data">{{DATA}}</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("hub-data").textContent);
+const operator = D.kind === "operator";
+const peers = D.peers || [];
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = String(text);
+  return e;
+}
+function safeHref(url) {
+  try { const u = new URL(url, location.href); return /^https?:$/.test(u.protocol) ? u.href : null; }
+  catch (_) { return null; }
+}
+function ago(iso) {
+  const t = Date.parse(iso);
+  if (!t) return iso || "";
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return "just now";
+  if (s < 5400) return Math.round(s / 60) + " minutes ago";
+  if (s < 129600) return Math.round(s / 3600) + " hours ago";
+  return Math.round(s / 86400) + " days ago";
+}
+function when(iso) {
+  const t = Date.parse(iso);
+  if (!t) return iso || "";
+  return new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC · " + ago(iso);
+}
+function price(p) {
+  if (typeof p !== "number") return "";
+  if (p === 0) return "free";
+  return "$" + (p < 0.01 ? p.toPrecision(2).replace(/0+$/, "") : p.toFixed(2));
+}
+function host(url) { try { return new URL(url).host + new URL(url).pathname.replace(/\/$/, ""); } catch (_) { return url; } }
+
+// ── text ─────────────────────────────────────────────────────────
+const toolsTotal = peers.reduce((n, p) => n + p.tools.length, 0);
+const ownCount = peers.filter((p) => p.own).length;
+const heldTotal = peers.reduce((n, p) => n + (p.blocked || []).length, 0);
+$("brand").textContent = D.hub.name;
+for (const link of D.links || []) {
+  const a = el("a", "", link.label); a.setAttribute("href", link.href); $("links").append(a);
+}
+$("eyebrow").textContent = operator ? "Allowlist for your agents" : "Verified catalogue";
+$("title").textContent = D.hub.name;
+$("lede").textContent = operator
+  ? `Your agents may call these ${toolsTotal} tools: each from a peer whose catalogue verified under a key you pinned` +
+    (D.warden ? `, each definition read by WARDEN (ruleset ${D.warden.ruleset ? D.warden.ruleset.version : "?"}).` : ".") +
+    ` Built ${ago(D.generated_at)}.`
+  : (D.hub.description ? D.hub.description + " " : "") +
+    `Every peer below signed its catalogue with a key this registry pinned out of band. Checked ${ago(D.generated_at)}.`;
+const stats = [[peers.length, "peers verified"], [toolsTotal, operator ? "tools allowed" : "tools listed"], [ownCount, "own services"]];
+if (operator && D.warden) stats.push([heldTotal, "held back"]);
+for (const [n, label] of stats) {
+  const s = el("div", "stat"); s.append(el("b", "", n), el("span", "", label)); $("stats").append(s);
+}
+$("peers-title").textContent = operator ? "Peers your agents may use" : "Verified peers";
+$("peers-note").textContent = peers.length ? "Ordered by tools listed." : "";
+
+function chip(t, bad) {
+  const c = el("span", bad ? "chip bad" : "chip");
+  c.append(el("i", "", t.name));
+  if (bad) c.append(el("s", "", (t.codes || []).join(" · ") || "blocked"));
+  else if (price(t.price)) c.append(el("s", "", price(t.price)));
+  if (t.description) c.title = t.description;
+  return c;
+}
+function chips(list, bad, limit) {
+  const box = el("div", "chips");
+  list.slice(0, limit).forEach((t) => box.append(chip(t, bad)));
+  if (list.length > limit) {
+    const more = el("button", "more", `+ ${list.length - limit} more`);
+    more.type = "button";
+    more.addEventListener("click", () => { list.slice(limit).forEach((t) => box.insertBefore(chip(t, bad), more)); more.remove(); });
+    box.append(more);
+  }
+  return box;
+}
+
+const order = peers.map((p, i) => i).sort((a, b) => peers[b].tools.length - peers[a].tools.length);
+if (!peers.length) $("peers").append(Object.assign(el("div", "empty glass", "No peer is listed yet. Add one to the config, pin its key, and build again."), {}));
+for (const i of order) {
+  const p = peers[i];
+  const card = el("article", "card glass");
+  card.id = "peer-" + i;
+  card.dataset.own = p.own ? "1" : "0";
+  card.style.setProperty("--c", p.own ? "var(--own)" : "var(--verified)");
+  const top = el("div", "card-top"), who = el("div");
+  who.style.minWidth = "0";
+  who.append(el("div", "name", p.name));
+  const h = el("div", "host"), href = safeHref(p.url);
+  if (href) { const a = el("a", "", host(p.url)); a.href = href; a.rel = "noopener"; h.append(a); } else h.textContent = p.url;
+  who.append(h);
+  top.append(el("div", "orb"), who);
+  const badges = el("div", "badges");
+  badges.append(el("span", "badge", "✓ verified under pinned key"));
+  if (p.own) badges.append(el("span", "badge own", "own service · both ways"));
+  if (operator && D.warden) badges.append(el("span", (p.blocked || []).length ? "badge bad" : "badge core",
+    (p.blocked || []).length ? `WARDEN held back ${p.blocked.length}` : "WARDEN: all clear"));
+  const dl = el("dl");
+  for (const [k, v] of [["key", p.fingerprint], ["catalogue", when(p.generated_at)],
+                        ["tools hash", (p.tools_hash || "").slice(0, 24) + "…"]]) {
+    dl.append(el("dt", "", k), el("dd", "", v));
+  }
+  card.append(top, badges, dl, p.tools.length ? chips(p.tools, false, 10) : el("div", "host", "No tools of its own: it lists others."));
+  $("peers").append(card);
+}
+if ((D.own_tools || []).length) { $("own-sec").hidden = false; $("own").replaceWith(chips(D.own_tools, false, 24)); }
+if (operator && heldTotal) {
+  $("held-sec").hidden = false;
+  $("held-note").textContent = "Definitions WARDEN's static rules flagged. Your agents do not see them.";
+  for (const p of peers) {
+    if (!(p.blocked || []).length) continue;
+    const card = el("article", "card glass");
+    card.style.setProperty("--c", "var(--bad)");
+    const top = el("div", "card-top"), who = el("div");
+    who.append(el("div", "name", p.name), el("div", "host", host(p.url)));
+    const orb = el("div", "orb"); orb.style.setProperty("--c", "var(--bad)");
+    top.append(orb, who);
+    card.append(top, el("div", "badges"), chips(p.blocked, true, 12));
+    $("held").append(card);
+  }
+}
+$("vouch").textContent = (operator
+  ? "That each tool here comes from a catalogue that verified under the key on its card, at the time shown" +
+    (D.warden ? ", and that WARDEN's static rules raised nothing at high severity or above in its definition. A rule pass is not a guarantee of behaviour" : "") + ". "
+  : "That each catalogue verified under the key named on its card, at the time shown, and that this registry signed that statement in its own catalogue. ") +
+  "Not that a peer is honest, that its tools work, or that they cost what they state.";
+$("foot-left").textContent = `${D.hub.name} · signer ${D.hub.fingerprint}`;
+$("foot-right").textContent = `minimal-hub/1 · built ${D.generated_at}`;
+
+// ── scene ────────────────────────────────────────────────────────
+const cv = $("scene"), ctx = cv.getContext("2d");
+const TAU = Math.PI * 2;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const css = getComputedStyle(document.documentElement);
+let C = {};
+function rgb(v) {
+  v = String(v || "").trim();
+  if (v[0] === "#") {
+    if (v.length === 4) v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    const n = parseInt(v.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const m = v.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128];
+}
+function readColors() {
+  for (const k of ["verified", "own", "core", "bad", "ink", "bg"]) C[k] = rgb(css.getPropertyValue("--" + k));
+  C.shadow = rgb(css.getPropertyValue("--shadow-rgb"));
+  C.dark = (C.bg[0] + C.bg[1] + C.bg[2]) < 200;
+}
+readColors();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { readColors(); wake(); });
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a))})`;
+const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+
+// Nodes: the registry at the centre, peers on a breathing ring, their tools in small tilted orbits.
+const shown = peers.slice(0, 60);
+const nodes = [{ kind: "core", base: [0, 0, 0], r: 0.4, ph: 0 }];
+const ringed = shown.length;
+// "GAIA — physical-world oracle gateway" → "GAIA": the scene shows the short name, the card the rest.
+const short = (s) => { const t = String(s).split(/ [—–-] /)[0]; return t.length > 26 ? t.slice(0, 25) + "…" : t; };
+shown.forEach((p, i) => {
+  const a = (i / Math.max(ringed, 1)) * TAU + 0.4;
+  const R = (p.own ? 1.32 : 1.78) + (ringed > 8 ? (i % 3) * 0.16 : 0);
+  const node = { kind: "peer", i, own: p.own, label: short(p.name),
+                 base: [Math.cos(a) * R, Math.sin(a * 2 + 0.7) * 0.22, Math.sin(a) * R],
+                 r: (0.13 + Math.min(0.08, Math.sqrt(p.tools.length) * 0.016)) * (ringed > 12 ? 0.82 : 1),
+                 ph: i * 1.618, hover: 0 };
+  nodes.push(node);
+  const beads = p.tools.slice(0, 16).map(() => false).concat((p.blocked || []).slice(0, 6).map(() => true));
+  const tilt = ((i * 0.83) % 1.4) - 0.7;
+  beads.forEach((bad, j) => nodes.push({ kind: "tool", parent: node, bad, j, n: beads.length, tilt,
+    orbit: node.r + 0.19 + (j % 3) * 0.06, speed: 0.3 + (i % 4) * 0.06, r: 0.03 + (j % 2) * 0.007, ph: j * 2.39996 }));
+});
+const peerNodes = nodes.filter((n) => n.kind === "peer");
+const extent = Math.max(1.2, ...peerNodes.map((n) => Math.hypot(n.base[0], n.base[2]) + n.r + 0.36));
+
+let W = 0, H = 0, F = 1, cx = 0, cy = 0, DPR = 1;
+let yaw = 0.5, pitch = -0.34, yawVel = 0, t0 = performance.now(), time = 0;
+const camD = 6.4, floorY = -1.05;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const wide = W > 960;          // the CSS puts the card under the scene below 960 px
+  if (!drag) pitch = wide ? -0.42 : -0.56;
+  // Side by side, the scene takes what the card leaves free on the right; stacked, the full width.
+  let left = 0;
+  const card = document.querySelector(".hero-card");
+  if (wide && card) left = card.getBoundingClientRect().right - cv.getBoundingClientRect().left + 24;
+  const avail = W - left - 16;
+  // Fit the whole scene, however many peers: its widest point at the sides, its height from the
+  // tilt of the ring, measured from the outermost bead (extent, world units).
+  const rx = wide ? avail * 0.5 : W * 0.46, ry = H * 0.47;
+  F = Math.min(rx * camD / extent, ry * (camD - extent * 0.9) / (extent * Math.abs(Math.sin(pitch)) + 0.3));
+  cx = wide ? left + avail / 2 : W * 0.5; cy = H * (wide ? 0.47 : 0.52);
+  // One frame now, so the scene is there even where animation frames never come.
+  if (W && H) frame();
+  wake();
+}
+function wobble(n) {
+  const k = 0.045;
+  return [Math.sin(time * 0.71 + n.ph) * k, Math.sin(time * 0.93 + n.ph * 1.3) * k * 1.2, Math.sin(time * 0.57 + n.ph * 0.7) * k];
+}
+function world(n) {
+  if (n.kind === "tool") {
+    const p = n.parent.pos, a = time * n.speed + (n.j / n.n) * TAU + n.ph * 0.1;
+    const o = n.orbit, s = Math.sin(a) * o;
+    return [p[0] + Math.cos(a) * o, p[1] + s * Math.sin(n.tilt), p[2] + s * Math.cos(n.tilt)];
+  }
+  const w = wobble(n), b = n.base;
+  return [b[0] + w[0], b[1] + w[1], b[2] + w[2]];
+}
+function view(p) {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const x = p[0] * c - p[2] * s, z1 = p[0] * s + p[2] * c;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return [x, p[1] * cp - z1 * sp, p[1] * sp + z1 * cp];
+}
+function project(p) {
+  const v = view(p), d = camD - v[2], s = F / d;
+  return { x: cx + v[0] * s, y: cy - v[1] * s, s, z: v[2] };
+}
+const fog = (z) => 0.5 + Math.max(0, Math.min(1, (z + 2.4) / 4.8)) * 0.5;
+
+function sphere(pr, r0, col, a, glow) {
+  const x = pr.x, y = pr.y, r = r0 * pr.s;
+  if (r < 0.5) return;
+  if (glow) {
+    const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * glow);
+    g.addColorStop(0, rgba(col, (C.dark ? 0.34 : 0.22) * a)); g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * glow, 0, TAU); ctx.fill();
+  }
+  const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.44, r * 0.04, x - r * 0.1, y - r * 0.12, r * 1.08);
+  g.addColorStop(0, rgba(mix(col, WHITE, 0.85), a));
+  g.addColorStop(0.22, rgba(mix(col, WHITE, 0.32), a));
+  g.addColorStop(0.62, rgba(col, a));
+  g.addColorStop(1, rgba(mix(col, BLACK, 0.58), a));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  if (r < 6) return;
+  // light bounced up from the floor: a soft glow low on the sphere, no edge of its own
+  const b = ctx.createRadialGradient(x + r * 0.15, y + r * 0.95, 0, x + r * 0.15, y + r * 0.95, r * 0.95);
+  b.addColorStop(0, rgba(mix(col, WHITE, 0.55), 0.3 * a)); b.addColorStop(1, rgba(col, 0));
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.clip();
+  ctx.fillStyle = b; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+}
+function shadow(p, r, strength) {
+  const h = p[1] - floorY;
+  const fp = project([p[0], floorY, p[2]]);
+  const rs = r * (1.15 + h * 0.75) * fp.s;
+  const sq = Math.max(0.18, Math.abs(Math.sin(pitch)) * 0.9);
+  const a = strength * (C.dark ? 0.55 : 0.27) / (1 + h * 1.6);
+  ctx.save(); ctx.translate(fp.x, fp.y); ctx.scale(1, sq);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rs);
+  g.addColorStop(0, rgba(C.shadow, a)); g.addColorStop(0.55, rgba(C.shadow, a * 0.45)); g.addColorStop(1, rgba(C.shadow, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rs, 0, TAU); ctx.fill(); ctx.restore();
+}
+function bez(a, b, c, u) {
+  const v = 1 - u;
+  return [v * v * a[0] + 2 * v * u * b[0] + u * u * c[0], v * v * a[1] + 2 * v * u * b[1] + u * u * c[1], v * v * a[2] + 2 * v * u * b[2] + u * u * c[2]];
+}
+
+let hovered = -1;
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  for (const n of nodes) if (n.kind !== "tool") n.pos = world(n);
+  for (const n of nodes) if (n.kind === "tool") n.pos = world(n);
+  const core = nodes[0];
+
+  // a pool of light on the floor under the registry
+  const fc = project([0, floorY, 0]);
+  ctx.save(); ctx.translate(fc.x, fc.y); ctx.scale(1, Math.abs(Math.sin(pitch)) * 0.9);
+  const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, 2.6 * fc.s);
+  pool.addColorStop(0, rgba(C.core, C.dark ? 0.16 : 0.1)); pool.addColorStop(1, rgba(C.core, 0));
+  ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(0, 0, 2.6 * fc.s, 0, TAU); ctx.fill(); ctx.restore();
+
+  for (const n of nodes) if (n.kind !== "tool") shadow(n.pos, n.r, n.kind === "core" ? 1.1 : 0.85);
+
+  const items = [];
+  for (const n of nodes) {
+    const pr = project(n.pos);
+    n.pr = pr;
+    items.push({ z: pr.z, draw: () => drawNode(n, pr) });
+  }
+  for (const n of peerNodes) {
+    const a = core.pos, c = n.pos, m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2 + 0.55 + Math.sin(time * 0.8 + n.ph) * 0.08, (a[2] + c[2]) / 2];
+    items.push({ z: (view(a)[2] + view(c)[2]) / 2 - 0.01, draw: () => filament(a, m, c, n) });
+  }
+  items.sort((p, q) => p.z - q.z);
+  labels.length = 0;
+  for (const it of items) it.draw();
+  // Labels last, nearest first, and none on top of another: the hovered one always wins.
+  labels.sort((p, q) => (q.hover - p.hover) || (q.z - p.z));
+  const placed = [];
+  ctx.textAlign = "center"; ctx.textBaseline = "top";
+  for (const l of labels) {
+    ctx.font = `${l.hover > 0.5 ? 650 : 550} 12px ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif`;
+    const w = ctx.measureText(l.text).width + 8;
+    l.x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, l.x));        // never off the edge
+    const box = [l.x - w / 2, l.y - 2, l.x + w / 2, l.y + 16];
+    if (l.hover < 0.5 && placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    placed.push(box);
+    ctx.lineWidth = 4; ctx.strokeStyle = rgba(C.bg, 0.75 * l.a); ctx.strokeText(l.text, l.x, l.y);
+    ctx.fillStyle = rgba(C.ink, (0.6 + l.hover * 0.4) * l.a); ctx.fillText(l.text, l.x, l.y);
+  }
+}
+const labels = [];
+function filament(a, m, c, n) {
+  const col = n.own ? C.own : C.verified;
+  const pa = project(a), pm = project(m), pc = project(c);
+  const al = fog(pc.z) * (hovered === n.i ? 0.9 : 0.42);
+  // faded at the registry's end, so the filaments do not cross into a knot around the core
+  const g = ctx.createLinearGradient(pa.x, pa.y, pc.x, pc.y);
+  g.addColorStop(0, rgba(C.core, 0)); g.addColorStop(0.35, rgba(mix(C.core, col, 0.4), al * 0.8));
+  g.addColorStop(1, rgba(col, al * 0.9));
+  ctx.strokeStyle = g; ctx.lineWidth = hovered === n.i ? 1.8 : 1;
+  ctx.beginPath(); ctx.moveTo(pa.x, pa.y);
+  // control point of the projected curve, so the 2D curve passes through the projected midpoint
+  ctx.quadraticCurveTo(2 * pm.x - (pa.x + pc.x) / 2, 2 * pm.y - (pa.y + pc.y) / 2, pc.x, pc.y);
+  ctx.stroke();
+  if (!reduce.matches) {
+    // a pulse travelling from the registry to the peer: a signature being checked
+    const u = (time * 0.16 + n.i * 0.137) % 1, b = bez(a, m, c, u * u * (3 - 2 * u));
+    const pb = project(b), r = 4 + 3 * Math.sin(u * Math.PI);
+    const appear = Math.min(1, Math.max(0, (u - 0.12) / 0.2)) * Math.min(1, (1 - u) / 0.08);
+    const pg = ctx.createRadialGradient(pb.x, pb.y, 0, pb.x, pb.y, r * 2.4);
+    pg.addColorStop(0, rgba(mix(col, WHITE, 0.6), 0.95 * fog(pb.z) * appear)); pg.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(pb.x, pb.y, r * 2.4, 0, TAU); ctx.fill();
+  }
+}
+function drawNode(n, pr) {
+  const a = fog(pr.z);
+  if (n.kind === "core") {
+    const breathe = 1 + Math.sin(time * 1.1) * 0.025;
+    // a ring of light around the registry, in its own plane
+    ctx.save(); ctx.strokeStyle = rgba(C.core, 0.28 * a); ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
+    ctx.lineDashOffset = -time * 12; ctx.beginPath();
+    for (let k = 0; k <= 72; k++) {
+      const q = (k / 72) * TAU, p = project([Math.cos(q) * 0.78, Math.sin(q * 3 + time * 0.6) * 0.03, Math.sin(q) * 0.78]);
+      k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+    }
+    ctx.stroke(); ctx.restore();
+    sphere(pr, n.r * breathe, C.core, 1, 3.2 + Math.sin(time * 1.1) * 0.3);
+    if (ctx.createConicGradient) {
+      // an iridescent film over the core, turning slowly
+      const r = n.r * breathe * pr.s;
+      const g = ctx.createConicGradient(time * 0.35, pr.x, pr.y);
+      g.addColorStop(0, rgba(C.verified, 0.38)); g.addColorStop(0.33, rgba(C.core, 0.06));
+      g.addColorStop(0.66, rgba(C.own, 0.32)); g.addColorStop(1, rgba(C.verified, 0.38));
+      ctx.save(); ctx.globalCompositeOperation = "soft-light"; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, r, 0, TAU); ctx.fill(); ctx.restore();
+    }
+    return;
+  }
+  if (n.kind === "peer") {
+    n.hover += ((hovered === n.i ? 1 : 0) - n.hover) * 0.18;
+    const col = n.own ? C.own : C.verified;
+    sphere(pr, n.r * (1 + n.hover * 0.18), col, a, 2.2 + n.hover * 1.2);
+    // Every peer offers a label; the nearest win and any that would overlap are dropped.
+    labels.push({ text: n.label, x: pr.x, y: pr.y + n.r * pr.s * 1.2 + 6, z: pr.z, a, hover: n.hover });
+    return;
+  }
+  if (n.bad) {
+    const r = n.r * pr.s * 1.2;
+    ctx.strokeStyle = rgba(C.bad, 0.85 * a); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(pr.x, pr.y, r, 0, TAU); ctx.stroke();
+    return;
+  }
+  sphere(pr, n.r, mix(n.parent.own ? C.own : C.verified, WHITE, 0.25), a * 0.95, 0);
+}
+
+// ── motion and touch ─────────────────────────────────────────────
+let running = false, visible = true, raf = 0, drag = null;
+function loop(now) {
+  const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+  if (!reduce.matches) time += dt;
+  if (!drag) { yaw += (reduce.matches ? 0 : 0.07) * dt + yawVel; yawVel *= 0.94; }
+  frame();
+  if (running && visible && !document.hidden) raf = requestAnimationFrame(loop); else running = false;
+}
+function wake() {
+  if (!W) return;
+  if (reduce.matches) { frame(); return; }
+  if (!running && visible && !document.hidden) { running = true; t0 = performance.now(); raf = requestAnimationFrame(loop); }
+}
+cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); });
+cv.addEventListener("pointermove", (e) => {
+  const rect = cv.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+    yaw += dx * 0.006; yawVel = dx * 0.0006;
+    pitch = Math.max(-0.75, Math.min(-0.1, pitch - dy * 0.004));
+    if (reduce.matches) frame();
+    return;
+  }
+  let best = -1, bestD = 1e9;
+  for (const n of peerNodes) {
+    if (!n.pr) continue;
+    const d = Math.hypot(n.pr.x - mx, n.pr.y - my);
+    if (d < n.r * n.pr.s + 12 && d < bestD) { best = n.i; bestD = d; }
+  }
+  if (best !== hovered) { hovered = best; cv.style.cursor = best >= 0 ? "pointer" : ""; if (reduce.matches) frame(); }
+});
+cv.addEventListener("pointerleave", () => { hovered = -1; cv.style.cursor = ""; });
+function release(e) {
+  if (!drag) return;
+  const click = drag.moved < 6; drag = null; cv.classList.remove("dragging");
+  if (click && hovered >= 0) {
+    const card = $("peer-" + hovered);
+    if (card) { card.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "center" });
+      card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash"); }
+  }
+}
+cv.addEventListener("pointerup", release);
+cv.addEventListener("pointercancel", release);
+new IntersectionObserver((es) => { visible = es[0].isIntersecting; wake(); }).observe(cv);
+document.addEventListener("visibilitychange", wake);
+reduce.addEventListener("change", wake);
+// Sized now, and again on every change: a first observer callback can come late on a cold start,
+// which left the canvas at its default 300×150 and the hero empty.
+new ResizeObserver(resize).observe(cv);
+addEventListener("resize", resize);
+resize();
+})();
+</script>
+</body>
+</html>

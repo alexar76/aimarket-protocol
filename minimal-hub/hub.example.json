@@ -1,0 +1,19 @@
+{
+  "name": "Example Lab — services registry",
+  "description": "The services Example Lab runs, and the peers whose signed catalogues it checked.",
+  "base_url": "https://hub.example.org",
+  "crawl_interval_s": 86400,
+  "tools": [
+    {
+      "name": "echo",
+      "description": "Returns its input unchanged. Paid per call over x402 at its own URL.",
+      "input_schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+      "price_per_call_usd": 0.001,
+      "endpoint": "https://hub.example.org/x402/echo",
+      "method": "POST"
+    }
+  ],
+  "peers": [
+    {"url": "https://modelmarket.dev", "public_key": "lUgnD6FKzGU0gMaTVjtKzUbtIKd/aRqI3Kzn12vQio0="}
+  ]
+}

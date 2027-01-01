@@ -1,0 +1,24 @@
+# Rebuild a minimal hub: verify every peer, re-sign the catalogue, rewrite the site.
+# Expects the builder at /opt/minimal-hub/current/aimarket-protocol/minimal-hub/, the config and
+# key in /etc/minimal-hub/ (owned by the minimal-hub user) and the web root at /var/www/registry.
+[Unit]
+Description=Minimal hub: verify peers and re-sign the catalogue
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=minimal-hub
+Group=minimal-hub
+UMask=0022
+ExecStart=/usr/bin/python3 /opt/minimal-hub/current/aimarket-protocol/minimal-hub/minimal_hub.py build \
+    --config /etc/minimal-hub/hub.json --key /etc/minimal-hub/hub.key --out /var/www/registry
+TimeoutStartSec=300
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/www/registry
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
